@@ -1,0 +1,51 @@
+from datetime import datetime
+from sqlalchemy import Column, Integer, String, DateTime, Float
+
+from database import Base
+
+
+class Shipment(Base):
+    __tablename__ = "shipments"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    reference_number = Column(
+        String(50),
+        unique=True,
+        nullable=False,
+        index=True
+    )
+
+    customer = Column(String(150), nullable=False)
+    vendor = Column(String(150), nullable=False)
+
+    pickup_location = Column(String(250), nullable=False)
+    delivery_location = Column(String(250), nullable=False)
+
+    product = Column(String(250), nullable=False)
+
+    quantity = Column(Float, nullable=False)
+    quantity_unit = Column(String(50), nullable=True)
+
+    packages = Column(Integer, nullable=True)
+
+    required_vehicle_type = Column(String(100), nullable=True)
+
+    transporter = Column(String(150), nullable=True)
+    driver = Column(String(150), nullable=True)
+    vehicle = Column(String(100), nullable=True)
+
+    requested_pickup = Column(DateTime, nullable=True)
+    required_delivery = Column(DateTime, nullable=True)
+
+    status = Column(
+        String(50),
+        nullable=False,
+        default="CREATED"
+    )
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
