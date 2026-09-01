@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
 from models import Shipment
-from schemas import ShipmentCreate, ShipmentResponse
+from schemas import ShipmentCreate, ShipmentResponse, AssignmentUpdate
 
 class StatusUpdate(BaseModel):
     status: str
@@ -103,6 +103,32 @@ def update_shipment_status(
         )
 
     shipment.status = status_update.status.upper()
+
+    db.commit()
+    db.refresh(shipment)
+
+    return shipment
+
+@app.patch("/shipments/{shipment_id}/assignment", response_model=ShipmentResponse)
+def assign_shipment(
+    shipment_id: int,
+    assignment: AssignmentUpdate,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    shipment.transporter = assignment.transporter
+    shipment.driver = assignment.driver
+    shipment.vehicle = assignment.vehicle
+    shipment.status = "ASSIGNED"
 
     db.commit()
     db.refresh(shipment)

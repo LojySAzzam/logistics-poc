@@ -60,3 +60,8 @@ class ShipmentResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class AssignmentUpdate(BaseModel):
+    transporter: str
+    driver: str
+    vehicle: str
