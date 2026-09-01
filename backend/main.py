@@ -1,10 +1,13 @@
 from fastapi import FastAPI, Depends, HTTPException 
+from pydantic import BaseModel 
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
 from models import Shipment
 from schemas import ShipmentCreate, ShipmentResponse
 
+class StatusUpdate(BaseModel):
+    status: str
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -66,3 +69,42 @@ def get_shipments(db: Session = Depends(get_db)):
 
     return shipments
 
+@app.get("/shipments/{shipment_id}", response_model=ShipmentResponse)
+def get_shipment(
+    shipment_id: int,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    return shipment
+
+@app.patch("/shipments/{shipment_id}/status", response_model=ShipmentResponse)
+def update_shipment_status(
+    shipment_id: int,
+    status_update: StatusUpdate,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    shipment.status = status_update.status.upper()
+
+    db.commit()
+    db.refresh(shipment)
+
+    return shipment
