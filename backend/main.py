@@ -190,3 +190,31 @@ def start_transit(
     db.refresh(shipment)
 
     return shipment
+
+@app.patch("/shipments/{shipment_id}/delivery", response_model=ShipmentResponse)
+def deliver_shipment(
+    shipment_id: int,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    if shipment.status != "IN_TRANSIT":
+        raise HTTPException(
+            status_code=400,
+            detail="Shipment must be IN_TRANSIT before delivery"
+        )
+
+    shipment.status = "DELIVERED"
+
+    db.commit()
+    db.refresh(shipment)
+
+    return shipment
