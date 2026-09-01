@@ -134,3 +134,31 @@ def assign_shipment(
     db.refresh(shipment)
 
     return shipment
+
+@app.patch("/shipments/{shipment_id}/pickup", response_model=ShipmentResponse)
+def pickup_shipment(
+    shipment_id: int,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    if shipment.status != "ASSIGNED":
+        raise HTTPException(
+            status_code=400,
+            detail="Shipment must be ASSIGNED before pickup"
+        )
+
+    shipment.status = "PICKED_UP"
+
+    db.commit()
+    db.refresh(shipment)
+
+    return shipment
