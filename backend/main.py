@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException 
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
@@ -59,3 +59,10 @@ def create_shipment(
     db.refresh(new_shipment)
 
     return new_shipment
+
+@app.get("/shipments", response_model=list[ShipmentResponse])
+def get_shipments(db: Session = Depends(get_db)):
+    shipments = db.query(Shipment).all()
+
+    return shipments
+
