@@ -162,3 +162,31 @@ def pickup_shipment(
     db.refresh(shipment)
 
     return shipment
+
+@app.patch("/shipments/{shipment_id}/transit", response_model=ShipmentResponse)
+def start_transit(
+    shipment_id: int,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    if shipment.status != "PICKED_UP":
+        raise HTTPException(
+            status_code=400,
+            detail="Shipment must be PICKED_UP before starting transit"
+        )
+
+    shipment.status = "IN_TRANSIT"
+
+    db.commit()
+    db.refresh(shipment)
+
+    return shipment
