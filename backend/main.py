@@ -3,9 +3,13 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
-from models import Shipment
-from schemas import ShipmentCreate, ShipmentResponse, AssignmentUpdate
-
+from models import Shipment, POD
+from schemas import (
+    ShipmentCreate,
+    ShipmentResponse,
+    AssignmentUpdate,
+    PODCreate
+)
 class StatusUpdate(BaseModel):
     status: str
 
@@ -218,3 +222,54 @@ def deliver_shipment(
     db.refresh(shipment)
 
     return shipment
+
+@app.post("/shipments/{shipment_id}/pod")
+def create_pod(
+    shipment_id: int,
+    pod: PODCreate,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    if shipment.status != "DELIVERED":
+        raise HTTPException(
+            status_code=400,
+            detail="Shipment must be DELIVERED before creating POD"
+        )
+
+    new_pod = POD(
+        shipment_id=shipment.id,
+        received_quantity=pod.received_quantity,
+        received_packages=pod.received_packages,
+        customer_name=pod.customer_name,
+        condition=pod.condition,
+        notes=pod.notes
+    )
+
+    db.add(new_pod)
+
+    shipment.status = "CUSTOMER_CONFIRMED"
+
+    db.commit()
+    db.refresh(new_pod)
+
+    return {
+        "message": "POD created successfully",
+        "pod_id": new_pod.id,
+        "shipment_id": shipment.id,
+        "shipment_status": shipment.status,
+        "customer_name": new_pod.customer_name,
+        "received_quantity": new_pod.received_quantity,
+        "received_packages": new_pod.received_packages,
+        "condition": new_pod.condition,
+        "notes": new_pod.notes,
+        "confirmed_at": new_pod.confirmed_at
+    }

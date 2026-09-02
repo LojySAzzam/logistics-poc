@@ -49,3 +49,29 @@ class Shipment(Base):
         default=datetime.utcnow,
         nullable=False
     )
+
+class POD(Base):
+    __tablename__ = "pods"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    shipment_id = Column(
+        Integer,
+        nullable=False,
+        index=True
+    )
+
+    received_quantity = Column(Float, nullable=False)
+    received_packages = Column(Integer, nullable=True)
+
+    customer_name = Column(String(150), nullable=False)
+
+    condition = Column(String(50), nullable=False)
+
+    notes = Column(String(500), nullable=True)
+
+    confirmed_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )

@@ -65,3 +65,10 @@ class AssignmentUpdate(BaseModel):
     transporter: str
     driver: str
     vehicle: str
+
+class PODCreate(BaseModel):
+    received_quantity: float = Field(gt=0)
+    received_packages: Optional[int] = Field(default=None, gt=0)
+    customer_name: str = Field(min_length=1, max_length=150)
+    condition: str = Field(min_length=1, max_length=50)
+    notes: Optional[str] = None
