@@ -56,6 +56,7 @@ class ShipmentResponse(BaseModel):
     required_delivery: Optional[datetime]
 
     status: str
+    delivered_at: Optional[datetime]
     created_at: datetime
 
     class Config:

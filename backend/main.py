@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException
-from datetime import datetime 
+from datetime import datetime, timezone 
 from pydantic import BaseModel 
 from sqlalchemy.orm import Session
 
@@ -219,6 +219,7 @@ def deliver_shipment(
         )
 
     shipment.status = "DELIVERED"
+    shipment.delivered_at = datetime.now(timezone.utc)
 
     db.commit()
     db.refresh(shipment)
@@ -353,7 +354,7 @@ def resolve_exception(
         )
 
     exception.status = "RESOLVED"
-    exception.resolved_at = datetime.utcnow()
+    exception.resolved_at = datetime.now(timezone.utc)
 
     # Return shipment to its previous completed state
     shipment.status = "CUSTOMER_CONFIRMED"

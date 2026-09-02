@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, String, DateTime, Float
 
 from database import Base
@@ -44,9 +44,14 @@ class Shipment(Base):
         default="CREATED"
     )
 
+    delivered_at = Column(
+    DateTime,
+    nullable=True
+)
+
     created_at = Column(
         DateTime,
-        default=datetime.utcnow,
+        default=datetime.now(timezone.utc),
         nullable=False
     )
 
@@ -72,7 +77,7 @@ class POD(Base):
 
     confirmed_at = Column(
         DateTime,
-        default=datetime.utcnow,
+        default=datetime.now(timezone.utc),
         nullable=False
     )
 
@@ -111,7 +116,7 @@ class ShipmentException(Base):
 
     created_at = Column(
         DateTime,
-        default=datetime.utcnow,
+        default=datetime.now(timezone.utc),
         nullable=False
     )
 
