@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Logistics Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <h2>LogiFlow</h2>
+                <span>Management System</span>
+            </div>
+
+            <nav>
+                <a href="#" class="nav-item active">
+                    Dashboard
+                </a>
+
+                <a href="#" class="nav-item">
+                    Shipments
+                </a>
+
+                <a href="#" class="nav-item">
+                    Performance
+                </a>
+
+                <a href="#" class="nav-item">
+                    Exceptions
+                </a>
+            </nav>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="topbar">
+
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Overview of your logistics operations</p>
+                </div>
+
+                <button class="primary-button">
+                    + Create Shipment
+                </button>
+
+            </header>
+
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+
+                <div class="kpi-card">
+                    <div class="kpi-label">
+                        Total Shipments
+                    </div>
+
+                    <div class="kpi-value" id="totalShipments">
+                        -
+                    </div>
+                </div>
+
+
+                <div class="kpi-card">
+                    <div class="kpi-label">
+                        Delivered
+                    </div>
+
+                    <div class="kpi-value" id="deliveredShipments">
+                        -
+                    </div>
+                </div>
+
+
+                <div class="kpi-card">
+                    <div class="kpi-label">
+                        On Time
+                    </div>
+
+                    <div class="kpi-value" id="onTimePercentage">
+                        -
+                    </div>
+                </div>
+
+
+                <div class="kpi-card">
+                    <div class="kpi-label">
+                        OTIF
+                    </div>
+
+                    <div class="kpi-value" id="otifPercentage">
+                        -
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- Recent Shipments -->
+            <section class="content-card">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Recent Shipments</h2>
+                        <p>Latest shipment activity</p>
+                    </div>
+
+                    <button class="secondary-button">
+                        View All
+                    </button>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Customer</th>
+                                <th>Transporter</th>
+                                <th>Status</th>
+                                <th>Delivery</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="shipmentsTable">
+
+                            <tr>
+                                <td colspan="5">
+                                    Loading shipments...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="app.js"></script>
+
+</body>
+</html>
