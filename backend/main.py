@@ -1,4 +1,5 @@
-from fastapi import FastAPI, Depends, HTTPException 
+from fastapi import FastAPI, Depends, HTTPException
+from datetime import datetime 
 from pydantic import BaseModel 
 from sqlalchemy.orm import Session
 
@@ -316,4 +317,57 @@ def create_exception(
         "severity": new_exception.severity,
         "status": new_exception.status,
         "created_at": new_exception.created_at
+    }
+
+@app.patch("/shipments/{shipment_id}/exceptions/{exception_id}/resolve")
+def resolve_exception(
+    shipment_id: int,
+    exception_id: int,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    exception = db.query(ShipmentException).filter(
+        ShipmentException.id == exception_id,
+        ShipmentException.shipment_id == shipment_id
+    ).first()
+
+    if exception is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Exception not found"
+        )
+
+    if exception.status == "RESOLVED":
+        raise HTTPException(
+            status_code=400,
+            detail="Exception is already resolved"
+        )
+
+    exception.status = "RESOLVED"
+    exception.resolved_at = datetime.utcnow()
+
+    # Return shipment to its previous completed state
+    shipment.status = "CUSTOMER_CONFIRMED"
+
+    db.commit()
+    db.refresh(exception)
+
+    return {
+        "message": "Exception resolved successfully",
+        "exception_id": exception.id,
+        "shipment_id": shipment.id,
+        "shipment_status": shipment.status,
+        "exception_type": exception.exception_type,
+        "severity": exception.severity,
+        "status": exception.status,
+        "resolved_at": exception.resolved_at
     }
