@@ -3,12 +3,13 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
-from models import Shipment, POD
+from models import Shipment, POD, ShipmentException
 from schemas import (
     ShipmentCreate,
     ShipmentResponse,
     AssignmentUpdate,
-    PODCreate
+    PODCreate,
+    ExceptionCreate
 )
 class StatusUpdate(BaseModel):
     status: str
@@ -272,4 +273,47 @@ def create_pod(
         "condition": new_pod.condition,
         "notes": new_pod.notes,
         "confirmed_at": new_pod.confirmed_at
+    }
+
+@app.post("/shipments/{shipment_id}/exceptions")
+def create_exception(
+    shipment_id: int,
+    exception: ExceptionCreate,
+    db: Session = Depends(get_db)
+):
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    new_exception = ShipmentException(
+        shipment_id=shipment.id,
+        exception_type=exception.exception_type,
+        description=exception.description,
+        severity=exception.severity.upper(),
+        status="OPEN"
+    )
+
+    db.add(new_exception)
+
+    shipment.status = "EXCEPTION"
+
+    db.commit()
+    db.refresh(new_exception)
+
+    return {
+        "message": "Exception created successfully",
+        "exception_id": new_exception.id,
+        "shipment_id": shipment.id,
+        "shipment_status": shipment.status,
+        "exception_type": new_exception.exception_type,
+        "description": new_exception.description,
+        "severity": new_exception.severity,
+        "status": new_exception.status,
+        "created_at": new_exception.created_at
     }

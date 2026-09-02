@@ -75,3 +75,47 @@ class POD(Base):
         default=datetime.utcnow,
         nullable=False
     )
+
+class ShipmentException(Base):
+    __tablename__ = "shipment_exceptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    shipment_id = Column(
+        Integer,
+        nullable=False,
+        index=True
+    )
+
+    exception_type = Column(
+        String(100),
+        nullable=False
+    )
+
+    description = Column(
+        String(500),
+        nullable=False
+    )
+
+    severity = Column(
+        String(50),
+        nullable=False,
+        default="MEDIUM"
+    )
+
+    status = Column(
+        String(50),
+        nullable=False,
+        default="OPEN"
+    )
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    resolved_at = Column(
+        DateTime,
+        nullable=True
+    )

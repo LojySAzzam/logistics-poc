@@ -72,3 +72,20 @@ class PODCreate(BaseModel):
     customer_name: str = Field(min_length=1, max_length=150)
     condition: str = Field(min_length=1, max_length=50)
     notes: Optional[str] = None
+
+class ExceptionCreate(BaseModel):
+    exception_type: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    description: str = Field(
+        min_length=1,
+        max_length=500
+    )
+
+    severity: str = Field(
+        default="MEDIUM",
+        min_length=1,
+        max_length=50
+    )
