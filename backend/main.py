@@ -372,3 +372,93 @@ def resolve_exception(
         "status": exception.status,
         "resolved_at": exception.resolved_at
     }
+
+@app.get("/performance")
+def get_performance(
+    db: Session = Depends(get_db)
+):
+    shipments = db.query(Shipment).all()
+
+    total_shipments = len(shipments)
+
+    delivered_shipments = [
+        shipment for shipment in shipments
+        if shipment.delivered_at is not None
+    ]
+
+    eligible_shipments = []
+
+    for shipment in delivered_shipments:
+
+        # OTIF requires both a delivery deadline and a POD
+        if shipment.required_delivery is None:
+            continue
+
+        pod = db.query(POD).filter(
+            POD.shipment_id == shipment.id
+        ).first()
+
+        if pod is None:
+            continue
+
+        eligible_shipments.append(
+            (shipment, pod)
+        )
+
+    on_time_count = 0
+    in_full_count = 0
+    otif_count = 0
+
+    for shipment, pod in eligible_shipments:
+
+        # On Time
+        on_time = (
+            shipment.delivered_at
+            <= shipment.required_delivery
+        )
+
+        # In Full
+        in_full = (
+            pod.received_quantity
+            >= shipment.quantity
+        )
+
+        if on_time:
+            on_time_count += 1
+
+        if in_full:
+            in_full_count += 1
+
+        if on_time and in_full:
+            otif_count += 1
+
+    eligible_count = len(eligible_shipments)
+
+    if eligible_count > 0:
+        on_time_percentage = (
+            on_time_count / eligible_count
+        ) * 100
+
+        in_full_percentage = (
+            in_full_count / eligible_count
+        ) * 100
+
+        otif_percentage = (
+            otif_count / eligible_count
+        ) * 100
+    else:
+        on_time_percentage = 0
+        in_full_percentage = 0
+        otif_percentage = 0
+
+    return {
+        "total_shipments": total_shipments,
+        "delivered_shipments": len(delivered_shipments),
+        "otif_eligible_shipments": eligible_count,
+        "on_time_shipments": on_time_count,
+        "in_full_shipments": in_full_count,
+        "otif_shipments": otif_count,
+        "on_time_percentage": round(on_time_percentage, 2),
+        "in_full_percentage": round(in_full_percentage, 2),
+        "otif_percentage": round(otif_percentage, 2)
+    }
