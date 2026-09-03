@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Shipments - LogiFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>LogiFlow</h2>
+
+            <span>Management System</span>
+
+        </div>
+
+
+        <nav>
+
+            <a
+                href="index.html"
+                class="nav-item"
+            >
+                Dashboard
+            </a>
+
+
+            <a
+                href="shipments.html"
+                class="nav-item active"
+            >
+                Shipments
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+            >
+                Performance
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+            >
+                Exceptions
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+
+        <!-- Header -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Shipments</h1>
+
+                <p>
+                    Manage and track all shipments
+                </p>
+
+            </div>
+
+
+            <button class="primary-button">
+
+                + Create Shipment
+
+            </button>
+
+        </header>
+
+
+
+        <!-- Shipments Card -->
+
+        <section class="content-card">
+
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>All Shipments</h2>
+
+                    <p>
+                        Current shipment activity
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Search -->
+
+            <div class="shipment-controls">
+
+                <input
+                    type="text"
+                    id="shipmentSearch"
+                    placeholder="Search shipments..."
+                >
+
+            </div>
+
+
+
+            <!-- Table -->
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Reference</th>
+
+                            <th>Customer</th>
+
+                            <th>Pickup</th>
+
+                            <th>Delivery</th>
+
+                            <th>Transporter</th>
+
+                            <th>Status</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="allShipmentsTable">
+
+                        <tr>
+
+                            <td colspan="7">
+                                Loading shipments...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+let allShipments = [];
+
+
+
+async function loadShipments() {
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to load shipments"
+            );
+
+        }
+
+
+        allShipments =
+            await response.json();
+
+
+        renderShipments(allShipments);
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        document.getElementById(
+            "allShipmentsTable"
+        ).innerHTML = `
+
+            <tr>
+
+                <td colspan="7">
+
+                    Unable to load shipments.
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+
+function renderShipments(shipments) {
+
+    const table =
+        document.getElementById(
+            "allShipmentsTable"
+        );
+
+
+    if (shipments.length === 0) {
+
+        table.innerHTML = `
+
+            <tr>
+
+                <td colspan="7">
+
+                    No shipments found.
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    table.innerHTML =
+        shipments.map(shipment => `
+
+            <tr>
+
+                <td>
+
+                    <strong>
+                        ${shipment.reference_number}
+                    </strong>
+
+                </td>
+
+
+                <td>
+                    ${shipment.customer}
+                </td>
+
+
+                <td>
+                    ${shipment.pickup_location}
+                </td>
+
+
+                <td>
+                    ${shipment.delivery_location}
+                </td>
+
+
+                <td>
+                    ${shipment.transporter || "—"}
+                </td>
+
+
+                <td>
+
+                    <span class="status-badge
+                        ${getStatusClass(shipment.status)}">
+
+                        ${formatStatus(shipment.status)}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <button
+                        class="secondary-button"
+                        onclick="viewShipment(${shipment.id})"
+                    >
+
+                        View
+
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `).join("");
+
+}
+
+
+
+function getStatusClass(status) {
+
+    const classes = {
+
+        CREATED: "status-created",
+
+        ASSIGNED: "status-assigned",
+
+        PICKED_UP: "status-picked",
+
+        IN_TRANSIT: "status-transit",
+
+        DELIVERED: "status-delivered",
+
+        CUSTOMER_CONFIRMED:
+            "status-confirmed",
+
+        EXCEPTION:
+            "status-exception"
+
+    };
+
+
+    return classes[status]
+        || "status-created";
+
+}
+
+
+
+function formatStatus(status) {
+
+    return status
+
+        .replaceAll("_", " ")
+
+        .toLowerCase()
+
+        .replace(
+            /\b\w/g,
+            letter => letter.toUpperCase()
+        );
+
+}
+
+
+
+function viewShipment(id) {
+
+    alert(
+        `Shipment details for ID ${id} will be added next.`
+    );
+
+}
+
+
+
+// Search
+
+document
+    .getElementById("shipmentSearch")
+    .addEventListener(
+        "input",
+        function () {
+
+            const search =
+                this.value.toLowerCase();
+
+
+            const filtered =
+                allShipments.filter(
+                    shipment =>
+
+                        shipment.reference_number
+                            .toLowerCase()
+                            .includes(search)
+
+                        ||
+
+                        shipment.customer
+                            .toLowerCase()
+                            .includes(search)
+
+                        ||
+
+                        (shipment.transporter || "")
+                            .toLowerCase()
+                            .includes(search)
+
+                );
+
+
+            renderShipments(filtered);
+
+        }
+    );
+
+
+
+loadShipments();
+
+</script>
+
+</body>
+
+</html>
