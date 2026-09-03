@@ -699,3 +699,47 @@ tbody tr:hover {
     color: #166534;
     font-weight: 600;
 }
+
+/* =========================
+   Performance
+========================= */
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.performance-item {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.performance-item strong {
+    font-size: 28px;
+    color: #111827;
+}
+
+.performance-summary-box {
+    padding: 20px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.performance-summary-box strong {
+    display: block;
+    font-size: 22px;
+    color: #1d4ed8;
+    margin-bottom: 8px;
+}
+
+.performance-summary-box p {
+    color: #475569;
+    font-size: 14px;
+}

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Performance - LogiFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>LogiFlow</h2>
+
+            <span>Management System</span>
+
+        </div>
+
+
+        <nav>
+
+            <a href="index.html" class="nav-item">
+                Dashboard
+            </a>
+
+            <a href="shipments.html" class="nav-item">
+                Shipments
+            </a>
+
+            <a href="performance.html" class="nav-item active">
+                Performance
+            </a>
+
+            <a href="exceptions.html" class="nav-item">
+                Exceptions
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="main-content">
+
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Performance</h1>
+
+                <p>
+                    OTIF and delivery performance overview
+                </p>
+
+            </div>
+
+        </header>
+
+
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Total Shipments
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="totalShipments"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Delivered
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="deliveredShipments"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    OTIF Eligible
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="eligibleShipments"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    OTIF
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="otifPercentage"
+                >
+                    -
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>Delivery Performance</h2>
+
+                    <p>
+                        Current OTIF performance metrics
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="performance-grid">
+
+
+                <div class="performance-item">
+
+                    <span class="detail-label">
+                        On Time
+                    </span>
+
+                    <strong id="onTimePercentage">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="performance-item">
+
+                    <span class="detail-label">
+                        In Full
+                    </span>
+
+                    <strong id="inFullPercentage">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="performance-item">
+
+                    <span class="detail-label">
+                        OTIF
+                    </span>
+
+                    <strong id="otifPercentageLarge">
+                        -
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>Performance Summary</h2>
+
+                    <p>
+                        Interpretation of the current delivery results
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div id="performanceSummary">
+
+                Loading performance data...
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+async function loadPerformance() {
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/performance`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to load performance data"
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        document.getElementById(
+            "totalShipments"
+        ).textContent =
+            data.total_shipments;
+
+
+        document.getElementById(
+            "deliveredShipments"
+        ).textContent =
+            data.delivered_shipments;
+
+
+        document.getElementById(
+            "eligibleShipments"
+        ).textContent =
+            data.otif_eligible_shipments;
+
+
+        document.getElementById(
+            "otifPercentage"
+        ).textContent =
+            `${data.otif_percentage}%`;
+
+
+        document.getElementById(
+            "onTimePercentage"
+        ).textContent =
+            `${data.on_time_percentage}%`;
+
+
+        document.getElementById(
+            "inFullPercentage"
+        ).textContent =
+            `${data.in_full_percentage}%`;
+
+
+        document.getElementById(
+            "otifPercentageLarge"
+        ).textContent =
+            `${data.otif_percentage}%`;
+
+
+        renderSummary(data);
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        document.getElementById(
+            "performanceSummary"
+        ).textContent =
+            "Unable to load performance data.";
+
+    }
+
+}
+
+
+
+function renderSummary(data) {
+
+    const summary =
+        document.getElementById(
+            "performanceSummary"
+        );
+
+
+    let message = "";
+
+
+    if (data.otif_eligible_shipments === 0) {
+
+        message =
+            "No shipments are currently eligible for OTIF calculation.";
+
+    }
+
+    else if (data.otif_percentage >= 90) {
+
+        message =
+            "Delivery performance is excellent. Most shipments are being delivered on time and in full.";
+
+    }
+
+    else if (data.otif_percentage >= 70) {
+
+        message =
+            "Delivery performance is good, but some shipments are missing the OTIF target.";
+
+    }
+
+    else {
+
+        message =
+            "OTIF performance requires improvement. Review late deliveries and quantity discrepancies.";
+
+    }
+
+
+    summary.innerHTML = `
+
+        <div class="performance-summary-box">
+
+            <strong>
+                ${data.otif_percentage}% OTIF
+            </strong>
+
+            <p>
+                ${message}
+            </p>
+
+        </div>
+
+    `;
+}
+
+
+
+loadPerformance();
+
+</script>
+
+</body>
+
+</html>
