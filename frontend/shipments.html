@@ -94,7 +94,10 @@
             </div>
 
 
-            <button class="primary-button">
+            <button 
+                class="primary-button"
+                onclick="window.location.href='create-shipment.html'"
+            >
 
                 + Create Shipment
 
@@ -349,8 +352,6 @@ function renderShipments(shipments) {
 
 }
 
-
-
 function getStatusClass(status) {
 
     const classes = {
@@ -395,6 +396,14 @@ function formatStatus(status) {
         );
 
 }
+
+function viewShipment(id) {
+
+     window.location.href =
+        `shipment-details.html?id=${id}`;
+
+}
+
 
 
 // Search
