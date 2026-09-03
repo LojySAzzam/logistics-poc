@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create Shipment - LogiFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>LogiFlow</h2>
+
+            <span>Management System</span>
+
+        </div>
+
+
+        <nav>
+
+            <a
+                href="index.html"
+                class="nav-item"
+            >
+                Dashboard
+            </a>
+
+
+            <a
+                href="shipments.html"
+                class="nav-item active"
+            >
+                Shipments
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+            >
+                Performance
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+            >
+                Exceptions
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+
+        <!-- Header -->
+
+        <header class="topbar">
+
+            <div>
+
+                <a
+                    href="shipments.html"
+                    class="back-link"
+                >
+                    ← Back to Shipments
+                </a>
+
+                <h1>Create Shipment</h1>
+
+                <p>
+                    Create a new shipment order
+                </p>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- Form -->
+
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>Shipment Information</h2>
+
+                    <p>
+                        Enter the details for the new shipment
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form id="shipmentForm">
+
+
+                <!-- Basic Information -->
+
+                <div class="form-section">
+
+                    <h3>Basic Information</h3>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="referenceNumber">
+                                Reference Number
+                            </label>
+
+                            <input
+                                type="text"
+                                id="referenceNumber"
+                                placeholder="SHP-2026-005"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="customer">
+                                Customer
+                            </label>
+
+                            <input
+                                type="text"
+                                id="customer"
+                                placeholder="Customer name"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="vendor">
+                                Vendor
+                            </label>
+
+                            <input
+                                type="text"
+                                id="vendor"
+                                placeholder="Vendor name"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="product">
+                                Product
+                            </label>
+
+                            <input
+                                type="text"
+                                id="product"
+                                placeholder="Product description"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="quantity">
+                                Quantity
+                            </label>
+
+                            <input
+                                type="number"
+                                id="quantity"
+                                min="1"
+                                placeholder="100"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="quantityUnit">
+                                Quantity Unit
+                            </label>
+
+                            <select id="quantityUnit">
+
+                                <option value="units">
+                                    Units
+                                </option>
+
+                                <option value="kg">
+                                    Kilograms
+                                </option>
+
+                                <option value="tons">
+                                    Tons
+                                </option>
+
+                                <option value="boxes">
+                                    Boxes
+                                </option>
+
+                                <option value="pieces">
+                                    Pieces
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="packages">
+                                Packages
+                            </label>
+
+                            <input
+                                type="number"
+                                id="packages"
+                                min="1"
+                                placeholder="10"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Route -->
+
+                <div class="form-section">
+
+                    <h3>Shipment Route</h3>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="pickupLocation">
+                                Pickup Location
+                            </label>
+
+                            <input
+                                type="text"
+                                id="pickupLocation"
+                                placeholder="Cairo Factory"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="deliveryLocation">
+                                Delivery Location
+                            </label>
+
+                            <input
+                                type="text"
+                                id="deliveryLocation"
+                                placeholder="Cairo Distribution Center"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Planning -->
+
+                <div class="form-section">
+
+                    <h3>Delivery Planning</h3>
+
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="requestedPickup">
+                                Requested Pickup
+                            </label>
+
+                            <input
+                                type="datetime-local"
+                                id="requestedPickup"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="requiredDelivery">
+                                Required Delivery
+                            </label>
+
+                            <input
+                                type="datetime-local"
+                                id="requiredDelivery"
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Actions -->
+
+                <div class="form-actions">
+
+                    <a
+                        href="shipments.html"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Create Shipment
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+document
+    .getElementById("shipmentForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            const referenceNumber =
+                document.getElementById(
+                    "referenceNumber"
+                ).value.trim();
+
+
+            const customer =
+                document.getElementById(
+                    "customer"
+                ).value.trim();
+
+
+            const vendor =
+                document.getElementById(
+                    "vendor"
+                ).value.trim();
+
+
+            const product =
+                document.getElementById(
+                    "product"
+                ).value.trim();
+
+
+            const quantity =
+                Number(
+                    document.getElementById(
+                        "quantity"
+                    ).value
+                );
+
+
+            const quantityUnit =
+                document.getElementById(
+                    "quantityUnit"
+                ).value;
+
+
+            const packages =
+                Number(
+                    document.getElementById(
+                        "packages"
+                    ).value
+                );
+
+
+            const pickupLocation =
+                document.getElementById(
+                    "pickupLocation"
+                ).value.trim();
+
+
+            const deliveryLocation =
+                document.getElementById(
+                    "deliveryLocation"
+                ).value.trim();
+
+
+            const requestedPickup =
+                document.getElementById(
+                    "requestedPickup"
+                ).value;
+
+
+            const requiredDelivery =
+                document.getElementById(
+                    "requiredDelivery"
+                ).value;
+
+
+            const payload = {
+
+                reference_number:
+                    referenceNumber,
+
+                customer:
+                    customer,
+
+                vendor:
+                    vendor,
+
+                product:
+                    product,
+
+                quantity:
+                    quantity,
+
+                quantity_unit:
+                    quantityUnit,
+
+                packages:
+                    packages,
+
+                pickup_location:
+                    pickupLocation,
+
+                delivery_location:
+                    deliveryLocation,
+
+                requested_pickup:
+                    requestedPickup
+                        ? new Date(requestedPickup).toISOString()
+                        : null,
+
+                required_delivery:
+                    requiredDelivery
+                        ? new Date(requiredDelivery).toISOString()
+                        : null
+
+            };
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `${API_BASE_URL}/shipments`,
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body:
+                                JSON.stringify(payload)
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.detail ||
+                        "Failed to create shipment"
+                    );
+
+                }
+
+
+                alert(
+                    `Shipment ${data.reference_number} created successfully!`
+                );
+
+
+                window.location.href =
+                    `shipment-details.html?id=${data.id}`;
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(error.message);
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
