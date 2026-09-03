@@ -646,3 +646,56 @@ tbody tr:hover {
     align-items: center;
     justify-content: center;
 }
+
+/* =========================
+   Exceptions
+========================= */
+
+.exception-kpis {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.severity-badge,
+.exception-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.severity-low {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.severity-medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.severity-high {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.severity-critical {
+    background: #7f1d1d;
+    color: white;
+}
+
+.exception-open {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.exception-resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.resolved-text {
+    font-size: 13px;
+    color: #166534;
+    font-weight: 600;
+}

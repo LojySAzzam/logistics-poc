@@ -382,6 +382,47 @@ def resolve_exception(
         "resolved_at": exception.resolved_at
     }
 
+@app.get("/exceptions")
+def get_exceptions(
+    db: Session = Depends(get_db)
+):
+    exceptions = (
+        db.query(ShipmentException)
+        .order_by(ShipmentException.created_at.desc())
+        .all()
+    )
+
+    results = []
+
+    for exception in exceptions:
+
+        shipment = db.query(Shipment).filter(
+            Shipment.id == exception.shipment_id
+        ).first()
+
+        results.append({
+            "id": exception.id,
+            "shipment_id": exception.shipment_id,
+            "reference_number": (
+                shipment.reference_number
+                if shipment
+                else "Unknown"
+            ),
+            "customer": (
+                shipment.customer
+                if shipment
+                else "Unknown"
+            ),
+            "exception_type": exception.exception_type,
+            "description": exception.description,
+            "severity": exception.severity,
+            "status": exception.status,
+            "created_at": exception.created_at,
+            "resolved_at": exception.resolved_at
+        })
+
+    return results
+
 @app.get("/performance")
 def get_performance(
     db: Session = Depends(get_db)

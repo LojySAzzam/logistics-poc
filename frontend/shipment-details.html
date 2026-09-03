@@ -62,7 +62,7 @@
 
 
             <a
-                href="#"
+                href="exceptions.html"
                 class="nav-item"
             >
                 Exceptions
@@ -1193,23 +1193,57 @@ async function createException() {
     }
 
 
-    await sendRequest(
-        `/shipments/${shipmentId}/exceptions`,
-        "POST",
-        {
-            exception_type:
-                exceptionType,
+    try {
 
-            description:
-                description,
+        const response = await fetch(
+            `${API_BASE_URL}/shipments/${shipmentId}/exceptions`,
+            {
+                method: "POST",
 
-            severity:
-                severity
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    exception_type: exceptionType,
+                    description: description,
+                    severity: severity
+                })
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Failed to create exception"
+            );
+
         }
-    );
+
+
+        alert(
+            "Exception reported successfully!"
+        );
+
+
+        // Reload the complete shipment object
+        await loadShipment();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
 }
-
-
 
 // =========================
 // Assign Shipment

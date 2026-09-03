@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Exceptions - LogiFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>LogiFlow</h2>
+
+            <span>Management System</span>
+
+        </div>
+
+
+        <nav>
+
+            <a
+                href="index.html"
+                class="nav-item"
+            >
+                Dashboard
+            </a>
+
+
+            <a
+                href="shipments.html"
+                class="nav-item"
+            >
+                Shipments
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+            >
+                Performance
+            </a>
+
+
+            <a
+                href="exceptions.html"
+                class="nav-item active"
+            >
+                Exceptions
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Exceptions</h1>
+
+                <p>
+                    Review and resolve shipment issues
+                </p>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- KPI -->
+
+        <section class="kpi-grid exception-kpis">
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Total Exceptions
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="totalExceptions"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Open
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="openExceptions"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Resolved
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="resolvedExceptions"
+                >
+                    -
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Exceptions Table -->
+
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>Shipment Exceptions</h2>
+
+                    <p>
+                        Issues recorded during shipment processing
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Shipment</th>
+
+                            <th>Customer</th>
+
+                            <th>Type</th>
+
+                            <th>Severity</th>
+
+                            <th>Status</th>
+
+                            <th>Description</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="exceptionsTable">
+
+                        <tr>
+
+                            <td colspan="7">
+                                Loading exceptions...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+let exceptions = [];
+
+
+
+async function loadExceptions() {
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/exceptions`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to load exceptions"
+            );
+
+        }
+
+
+        exceptions =
+            await response.json();
+
+
+        renderExceptions();
+        renderExceptionKPIs();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        document.getElementById(
+            "exceptionsTable"
+        ).innerHTML = `
+
+            <tr>
+
+                <td colspan="7">
+                    Unable to load exceptions.
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+
+function renderExceptionKPIs() {
+
+    const open =
+        exceptions.filter(
+            item => item.status === "OPEN"
+        ).length;
+
+
+    const resolved =
+        exceptions.filter(
+            item => item.status === "RESOLVED"
+        ).length;
+
+
+    document.getElementById(
+        "totalExceptions"
+    ).textContent =
+        exceptions.length;
+
+
+    document.getElementById(
+        "openExceptions"
+    ).textContent =
+        open;
+
+
+    document.getElementById(
+        "resolvedExceptions"
+    ).textContent =
+        resolved;
+
+}
+
+
+
+function renderExceptions() {
+
+    const table =
+        document.getElementById(
+            "exceptionsTable"
+        );
+
+
+    if (exceptions.length === 0) {
+
+        table.innerHTML = `
+
+            <tr>
+
+                <td colspan="7">
+                    No exceptions found.
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    table.innerHTML =
+        exceptions.map(item => `
+
+            <tr>
+
+                <td>
+
+                    <strong>
+                        ${item.reference_number}
+                    </strong>
+
+                </td>
+
+
+                <td>
+                    ${item.customer}
+                </td>
+
+
+                <td>
+                    ${formatText(item.exception_type)}
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="severity-badge
+                        ${getSeverityClass(item.severity)}"
+                    >
+
+                        ${item.severity}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="exception-status
+                        ${
+                            item.status === "OPEN"
+                                ? "exception-open"
+                                : "exception-resolved"
+                        }"
+                    >
+
+                        ${item.status}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+                    ${item.description}
+                </td>
+
+
+                <td>
+
+                    ${
+                        item.status === "OPEN"
+
+                        ? `
+
+                            <button
+                                class="primary-button"
+                                onclick="
+                                    resolveException(
+                                        ${item.shipment_id},
+                                        ${item.id}
+                                    )
+                                "
+                            >
+                                Resolve
+                            </button>
+
+                          `
+
+                        : `
+
+                            <span class="resolved-text">
+                                Resolved
+                            </span>
+
+                          `
+                    }
+
+                </td>
+
+            </tr>
+
+        `).join("");
+
+}
+
+
+
+async function resolveException(
+    shipmentId,
+    exceptionId
+) {
+
+    const confirmed =
+        confirm(
+            "Resolve this exception?"
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}/exceptions/${exceptionId}/resolve`,
+                {
+                    method: "PATCH"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Failed to resolve exception"
+            );
+
+        }
+
+
+        alert(
+            "Exception resolved successfully!"
+        );
+
+
+        await loadExceptions();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
+}
+
+
+
+function getSeverityClass(severity) {
+
+    const classes = {
+
+        LOW:
+            "severity-low",
+
+        MEDIUM:
+            "severity-medium",
+
+        HIGH:
+            "severity-high",
+
+        CRITICAL:
+            "severity-critical"
+
+    };
+
+
+    return classes[severity]
+        || "severity-medium";
+
+}
+
+
+
+function formatText(value) {
+
+    if (!value) {
+        return "—";
+    }
+
+
+    return value
+        .replaceAll("_", " ")
+        .toLowerCase()
+        .replace(
+            /\b\w/g,
+            letter => letter.toUpperCase()
+        );
+
+}
+
+
+
+loadExceptions();
+
+</script>
+
+</body>
+
+</html>
