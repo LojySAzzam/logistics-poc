@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Shipment Details - LogiFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>LogiFlow</h2>
+
+            <span>Management System</span>
+
+        </div>
+
+
+        <nav>
+
+            <a
+                href="index.html"
+                class="nav-item"
+            >
+                Dashboard
+            </a>
+
+
+            <a
+                href="shipments.html"
+                class="nav-item active"
+            >
+                Shipments
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+            >
+                Performance
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+            >
+                Exceptions
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+
+        <!-- Header -->
+
+        <header class="topbar">
+
+            <div>
+
+                <a
+                    href="shipments.html"
+                    class="back-link"
+                >
+                    ← Back to Shipments
+                </a>
+
+                <h1 id="shipmentReference">
+                    Shipment Details
+                </h1>
+
+                <p id="shipmentSubtitle">
+                    Loading shipment information...
+                </p>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- Shipment Overview -->
+
+        <section class="content-card">
+
+            <div class="shipment-detail-header">
+
+                <div>
+
+                    <div class="detail-label">
+                        Current Status
+                    </div>
+
+                    <div id="shipmentStatus">
+                        Loading...
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="detail-grid">
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Customer
+                    </span>
+
+                    <strong id="customer">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Vendor
+                    </span>
+
+                    <strong id="vendor">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Product
+                    </span>
+
+                    <strong id="product">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Quantity
+                    </span>
+
+                    <strong id="quantity">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Packages
+                    </span>
+
+                    <strong id="packages">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Transporter
+                    </span>
+
+                    <strong id="transporter">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Driver
+                    </span>
+
+                    <strong id="driver">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Vehicle
+                    </span>
+
+                    <strong id="vehicle">
+                        —
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Route -->
+
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>Shipment Route</h2>
+
+                    <p>
+                        Pickup and delivery information
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="route-grid">
+
+                <div class="route-item">
+
+                    <div class="route-icon">
+                        P
+                    </div>
+
+                    <div>
+
+                        <span class="detail-label">
+                            Pickup Location
+                        </span>
+
+                        <strong id="pickupLocation">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="route-line"></div>
+
+
+                <div class="route-item">
+
+                    <div class="route-icon">
+                        D
+                    </div>
+
+                    <div>
+
+                        <span class="detail-label">
+                            Delivery Location
+                        </span>
+
+                        <strong id="deliveryLocation">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Lifecycle -->
+
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>Shipment Lifecycle</h2>
+
+                    <p>
+                        Progress shipment through each stage
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="lifecycle">
+
+                <div
+                    id="step-created"
+                    class="lifecycle-step"
+                >
+
+                    <div class="step-number">
+                        1
+                    </div>
+
+                    <div>
+                        <strong>Created</strong>
+                        <span>Shipment created</span>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="step-assigned"
+                    class="lifecycle-step"
+                >
+
+                    <div class="step-number">
+                        2
+                    </div>
+
+                    <div>
+                        <strong>Assigned</strong>
+                        <span>Transporter assigned</span>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="step-picked"
+                    class="lifecycle-step"
+                >
+
+                    <div class="step-number">
+                        3
+                    </div>
+
+                    <div>
+                        <strong>Picked Up</strong>
+                        <span>Shipment collected</span>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="step-transit"
+                    class="lifecycle-step"
+                >
+
+                    <div class="step-number">
+                        4
+                    </div>
+
+                    <div>
+                        <strong>In Transit</strong>
+                        <span>Shipment on the way</span>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="step-delivered"
+                    class="lifecycle-step"
+                >
+
+                    <div class="step-number">
+                        5
+                    </div>
+
+                    <div>
+                        <strong>Delivered</strong>
+                        <span>Delivery completed</span>
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="step-confirmed"
+                    class="lifecycle-step"
+                >
+
+                    <div class="step-number">
+                        6
+                    </div>
+
+                    <div>
+                        <strong>Customer Confirmed</strong>
+                        <span>POD received</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Action Buttons -->
+
+            <div
+                id="lifecycleActions"
+                class="lifecycle-actions"
+            >
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+const params =
+    new URLSearchParams(window.location.search);
+
+
+const shipmentId =
+    params.get("id");
+
+
+let shipment = null;
+
+
+
+// =========================
+// Load Shipment
+// =========================
+
+async function loadShipment() {
+
+    if (!shipmentId) {
+
+        document.getElementById(
+            "shipmentSubtitle"
+        ).textContent =
+            "No shipment selected.";
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Shipment not found"
+            );
+
+        }
+
+
+        shipment =
+            await response.json();
+
+
+        renderShipment();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "shipmentSubtitle"
+        ).textContent =
+            "Unable to load shipment.";
+
+    }
+
+}
+
+
+
+// =========================
+// Render Shipment
+// =========================
+
+function renderShipment() {
+
+    document.getElementById(
+        "shipmentReference"
+    ).textContent =
+        shipment.reference_number;
+
+
+    document.getElementById(
+        "shipmentSubtitle"
+    ).textContent =
+        `Shipment #${shipment.id}`;
+
+
+    document.getElementById(
+        "customer"
+    ).textContent =
+        shipment.customer;
+
+
+    document.getElementById(
+        "vendor"
+    ).textContent =
+        shipment.vendor;
+
+
+    document.getElementById(
+        "product"
+    ).textContent =
+        shipment.product;
+
+
+    document.getElementById(
+        "quantity"
+    ).textContent =
+        `${shipment.quantity} ${shipment.quantity_unit || ""}`;
+
+
+    document.getElementById(
+        "packages"
+    ).textContent =
+        shipment.packages || "—";
+
+
+    document.getElementById(
+        "transporter"
+    ).textContent =
+        shipment.transporter || "Not assigned";
+
+
+    document.getElementById(
+        "driver"
+    ).textContent =
+        shipment.driver || "Not assigned";
+
+
+    document.getElementById(
+        "vehicle"
+    ).textContent =
+        shipment.vehicle || "Not assigned";
+
+
+    document.getElementById(
+        "pickupLocation"
+    ).textContent =
+        shipment.pickup_location;
+
+
+    document.getElementById(
+        "deliveryLocation"
+    ).textContent =
+        shipment.delivery_location;
+
+
+    document.getElementById(
+        "shipmentStatus"
+    ).innerHTML = `
+
+        <span class="status-badge
+            ${getStatusClass(shipment.status)}">
+
+            ${formatStatus(shipment.status)}
+
+        </span>
+
+    `;
+
+
+    updateLifecycle();
+
+}
+
+
+
+// =========================
+// Lifecycle
+// =========================
+
+function updateLifecycle() {
+
+    const stages = [
+
+        "CREATED",
+        "ASSIGNED",
+        "PICKED_UP",
+        "IN_TRANSIT",
+        "DELIVERED",
+        "CUSTOMER_CONFIRMED"
+
+    ];
+
+
+    const currentIndex =
+        stages.indexOf(shipment.status);
+
+
+    stages.forEach(
+        (stage, index) => {
+
+            const element =
+                document.getElementById(
+                    `step-${stage
+                        .toLowerCase()
+                        .replace("_", "-")}`
+                );
+
+
+            if (!element) {
+                return;
+            }
+
+
+            element.classList.remove(
+                "completed",
+                "current"
+            );
+
+
+            if (index < currentIndex) {
+
+                element.classList.add(
+                    "completed"
+                );
+
+            }
+
+
+            if (index === currentIndex) {
+
+                element.classList.add(
+                    "current"
+                );
+
+            }
+
+        }
+    );
+
+
+    renderAction();
+
+}
+
+
+
+// =========================
+// Action Button
+// =========================
+
+function renderAction() {
+
+    const container =
+        document.getElementById(
+            "lifecycleActions"
+        );
+
+
+    let html = "";
+
+
+    if (shipment.status === "CREATED") {
+
+        html = `
+
+            <button
+                class="primary-button"
+                onclick="assignShipment()"
+            >
+                Assign Transporter
+            </button>
+
+        `;
+
+    }
+
+
+    else if (shipment.status === "ASSIGNED") {
+
+        html = `
+
+            <button
+                class="primary-button"
+                onclick="updateStatus('pickup')"
+            >
+                Confirm Pickup
+            </button>
+
+        `;
+
+    }
+
+
+    else if (shipment.status === "PICKED_UP") {
+
+        html = `
+
+            <button
+                class="primary-button"
+                onclick="updateStatus('transit')"
+            >
+                Start Transit
+            </button>
+
+        `;
+
+    }
+
+
+    else if (shipment.status === "IN_TRANSIT") {
+
+        html = `
+
+            <button
+                class="primary-button"
+                onclick="updateStatus('delivery')"
+            >
+                Mark as Delivered
+            </button>
+
+        `;
+
+    }
+
+
+    else if (shipment.status === "DELIVERED") {
+
+        html = `
+
+            <button
+                class="primary-button"
+                onclick="alert('POD interface will be added next.')"
+            >
+                Create POD
+            </button>
+
+        `;
+
+    }
+
+
+    else if (
+        shipment.status === "CUSTOMER_CONFIRMED"
+    ) {
+
+        html = `
+
+            <div class="success-message">
+
+                ✓ Shipment completed successfully
+
+            </div>
+
+        `;
+
+    }
+
+
+    container.innerHTML = html;
+
+}
+
+
+
+// =========================
+// Assign Shipment
+// =========================
+
+async function assignShipment() {
+
+    const transporter =
+        prompt(
+            "Enter transporter:",
+            shipment.transporter || "ABC Transport"
+        );
+
+
+    if (!transporter) {
+        return;
+    }
+
+
+    const driver =
+        prompt(
+            "Enter driver:",
+            shipment.driver || "Ahmed Hassan"
+        );
+
+
+    if (!driver) {
+        return;
+    }
+
+
+    const vehicle =
+        prompt(
+            "Enter vehicle:",
+            shipment.vehicle || "Truck-120"
+        );
+
+
+    if (!vehicle) {
+        return;
+    }
+
+
+    await sendRequest(
+        `/shipments/${shipmentId}/assignment`,
+        "PATCH",
+        {
+            transporter,
+            driver,
+            vehicle
+        }
+    );
+
+}
+
+
+
+// =========================
+// Lifecycle Requests
+// =========================
+
+async function updateStatus(action) {
+
+    await sendRequest(
+        `/shipments/${shipmentId}/${action}`,
+        "PATCH"
+    );
+
+}
+
+
+
+// =========================
+// API Request
+// =========================
+
+async function sendRequest(
+    endpoint,
+    method,
+    body = null
+) {
+
+    try {
+
+        const options = {
+            method: method,
+            headers: {
+                "Content-Type":
+                    "application/json"
+            }
+        };
+
+
+        if (body) {
+
+            options.body =
+                JSON.stringify(body);
+
+        }
+
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}${endpoint}`,
+                options
+            );
+
+
+        if (!response.ok) {
+
+            const error =
+                await response.json();
+
+            throw new Error(
+                error.detail ||
+                "Request failed"
+            );
+
+        }
+
+
+        shipment =
+            await response.json();
+
+
+        renderShipment();
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+        console.error(error);
+
+    }
+
+}
+
+
+
+// =========================
+// Helpers
+// =========================
+
+function getStatusClass(status) {
+
+    const classes = {
+
+        CREATED: "status-created",
+
+        ASSIGNED: "status-assigned",
+
+        PICKED_UP: "status-picked",
+
+        IN_TRANSIT: "status-transit",
+
+        DELIVERED: "status-delivered",
+
+        CUSTOMER_CONFIRMED:
+            "status-confirmed",
+
+        EXCEPTION:
+            "status-exception"
+
+    };
+
+
+    return classes[status]
+        || "status-created";
+
+}
+
+
+
+function formatStatus(status) {
+
+    return status
+        .replaceAll("_", " ")
+        .toLowerCase()
+        .replace(
+            /\b\w/g,
+            letter => letter.toUpperCase()
+        );
+
+}
+
+
+
+loadShipment();
+
+</script>
+
+</body>
+
+</html>
