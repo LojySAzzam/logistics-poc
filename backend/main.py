@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone 
 from pydantic import BaseModel 
 from sqlalchemy.orm import Session
@@ -23,6 +24,14 @@ app = FastAPI(
     title="Logistics Management POC",
     description="Proof of concept for shipment management and delivery tracking",
     version="0.1.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
