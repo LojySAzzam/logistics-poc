@@ -95,6 +95,7 @@
 
 
             <button 
+                id="createShipmentButton"
                 class="primary-button"
                 onclick="window.location.href='create-shipment.html'"
             >
@@ -198,11 +199,49 @@
 const API_BASE_URL =
     "http://127.0.0.1:8000";
 
+const currentUser =
+    JSON.parse(
+        localStorage.getItem("logiflowUser")
+    );
+
 
 let allShipments = [];
 
+// =========================
+// Role Permissions
+// =========================
+function applyRolePermissions() {
+
+    const createButton =
+        document.getElementById(
+            "createShipmentButton"
+        );
 
 
+    if (!currentUser) {
+
+        window.location.href =
+            "login.html";
+
+        return;
+    }
+
+
+    if (
+        currentUser.role !== "REQUESTER"
+    ) {
+
+        createButton.style.display =
+            "none";
+
+    }
+
+}
+
+
+// =========================
+// Load Shipments
+// =========================
 async function loadShipments() {
 
     try {
@@ -341,6 +380,8 @@ function renderShipments(shipments) {
 
                     ${
                         shipment.status === "CREATED"
+                        &&
+                        currentUser.role === "ASSIGNER"
                             ? `
                                 <button
                                     class="primary-button"
@@ -453,7 +494,7 @@ document
     );
 
 
-
+applyRolePermissions();
 loadShipments();
 
 </script>

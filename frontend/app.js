@@ -1,5 +1,50 @@
 const API_BASE_URL = "http://127.0.0.1:8000";
 
+function applyRolePermissions() {
+
+    const currentUser =
+        JSON.parse(
+            localStorage.getItem("logiflowUser")
+        );
+
+
+    if (!currentUser) {
+
+        window.location.href =
+            "login.html";
+
+        return;
+    }
+
+
+    const createButton =
+        document.getElementById(
+            "createShipmentButton"
+        );
+
+
+    console.log(
+        "Logged in user:",
+        currentUser
+    );
+
+    console.log(
+        "Create button:",
+        createButton
+    );
+
+
+    if (
+        createButton &&
+        currentUser.role !== "REQUESTER"
+    ) {
+
+        createButton.style.display =
+            "none";
+
+    }
+
+}
 
 // =========================
 // Load Dashboard
@@ -198,3 +243,4 @@ function formatDate(dateString) {
 // =========================
 
 loadDashboard();
+applyRolePermissions();
