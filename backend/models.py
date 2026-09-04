@@ -28,6 +28,7 @@ class Shipment(Base):
     quantity_unit = Column(String(50), nullable=True)
 
     packages = Column(Integer, nullable=True)
+    manufacturing_uom = Column(String(50), nullable=True)
 
     required_vehicle_type = Column(String(100), nullable=True)
 

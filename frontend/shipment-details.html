@@ -172,7 +172,7 @@
                 <div class="detail-item">
 
                     <span class="detail-label">
-                        Quantity
+                        Total Quantity in Weight
                     </span>
 
                     <strong id="quantity">
@@ -185,10 +185,34 @@
                 <div class="detail-item">
 
                     <span class="detail-label">
-                        Packages
+                        Quantity in UOM
                     </span>
 
                     <strong id="packages">
+                        —
+                    </strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Manufacturing UOM
+                    </span>
+
+                    <strong id="manufacturingUom">
+                        —
+                    </strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Creation Date
+                    </span>
+
+                    <strong id="createdAt">
                         —
                     </strong>
 
@@ -581,6 +605,27 @@ function renderShipment() {
 
 
     document.getElementById(
+        "manufacturingUom"
+    ).textContent =
+        shipment.manufacturing_uom
+            ? shipment.manufacturing_uom
+                .charAt(0)
+                .toUpperCase()
+                + shipment.manufacturing_uom.slice(1)
+            : "—";
+
+
+    document.getElementById(
+        "createdAt"
+    ).textContent =
+        shipment.created_at
+            ? new Date(
+            shipment.created_at
+        ).toLocaleString()
+        : "—";
+
+
+    document.getElementById(
         "transporter"
     ).textContent =
         shipment.transporter || "Not assigned";
@@ -862,15 +907,21 @@ function renderPODSection() {
             <div class="form-group">
 
                 <label>
-                    Received Quantity
+                    Received Weight
                 </label>
 
-                <input
-                    type="number"
-                    id="receivedQuantity"
-                    min="1"
-                    value="${shipment.quantity}"
-                >
+                <div class="input-with-unit">
+
+                    <input
+                        type="number"
+                        id="receivedQuantity"
+                        min="1"
+                        value="${shipment.quantity}"
+                    >
+                    <span>
+                        ${shipment.quantity_unit || ""}
+                    </span>
+                </div>
 
             </div>
 
@@ -878,15 +929,28 @@ function renderPODSection() {
             <div class="form-group">
 
                 <label>
-                    Received Packages
+                    Received Quantity in UOM
                 </label>
 
-                <input
-                    type="number"
-                    id="receivedPackages"
-                    min="1"
-                    value="${shipment.packages || ""}"
-                >
+                <div class="input-with-unit">
+
+                    <input
+                        type="number"
+                        id="receivedPackages"
+                        min="1"
+                        value="${shipment.packages || ""}"
+                    >
+                    <span>
+                       ${
+                            shipment.manufacturing_uom
+                                ? shipment.manufacturing_uom
+                                    .charAt(0)
+                                    .toUpperCase()
+                                    + shipment.manufacturing_uom.slice(1)
+                                : ""
+                        }
+                    </span>
+                </div>
 
             </div>
 

@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field
 
 
 class ShipmentCreate(BaseModel):
-    reference_number: str = Field(min_length=1, max_length=50)
 
     customer: str = Field(min_length=1, max_length=150)
     vendor: str = Field(min_length=1, max_length=150)
@@ -19,6 +18,7 @@ class ShipmentCreate(BaseModel):
     quantity_unit: Optional[str] = None
 
     packages: Optional[int] = Field(default=None, gt=0)
+    manufacturing_uom: Optional[str] = None
 
     required_vehicle_type: Optional[str] = None
 
@@ -45,6 +45,7 @@ class ShipmentResponse(BaseModel):
     quantity_unit: Optional[str]
 
     packages: Optional[int]
+    manufacturing_uom: Optional[str]
 
     required_vehicle_type: Optional[str]
 

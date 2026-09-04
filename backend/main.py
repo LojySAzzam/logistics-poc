@@ -34,6 +34,91 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+CUSTOMER_CODES = {
+    "Cairo Distribution Center": "CDC",
+    "Alexandria Distribution Center": "ADC",
+    "Giza Distribution Center": "GDC",
+    "Mansoura Distribution Center": "MDC",
+}
+
+
+VENDOR_CODES = {
+    "Nile Manufacturing": "NM",
+    "Delta Industries": "DI",
+    "Egyptian Packaging Co.": "EPC",
+}
+
+
+PRODUCT_CODES = {
+    "Industrial Materials": "IND",
+    "Raw Materials": "RAW",
+    "Chemical Materials": "CHEM",
+
+    "Steel Components": "STL",
+    "Machine Parts": "MCH",
+    "Metal Products": "MET",
+
+    "Packaging Materials": "PKG",
+    "Cartons": "CAR",
+    "Plastic Containers": "PLC",
+}
+
+def generate_reference_number(
+    customer: str,
+    product: str,
+    vendor: str,
+    db: Session
+):
+    today = datetime.now(timezone.utc)
+
+    date_code = today.strftime("%Y%m%d")
+
+    customer_code = CUSTOMER_CODES.get(customer)
+    product_code = PRODUCT_CODES.get(product)
+    vendor_code = VENDOR_CODES.get(vendor)
+
+    if not customer_code:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid customer"
+        )
+
+    if not product_code:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid product"
+        )
+
+    if not vendor_code:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid vendor"
+        )
+
+    prefix = (
+        f"{date_code}-"
+        f"{customer_code}-"
+        f"{product_code}-"
+        f"{vendor_code}-"
+    )
+
+    todays_shipments = (
+        db.query(Shipment)
+        .filter(
+            Shipment.reference_number.like(
+                f"{date_code}-%"
+            )
+        )
+        .count()
+    )
+
+    sequence = todays_shipments + 1
+
+    reference_number = (
+        f"{prefix}{sequence:03d}"
+    )
+
+    return reference_number
 
 @app.get("/")
 def root():
@@ -49,27 +134,52 @@ def health_check():
     }
 
 
-@app.post("/shipments", response_model=ShipmentResponse)
+@app.post(
+    "/shipments",
+    response_model=ShipmentResponse
+)
 def create_shipment(
     shipment: ShipmentCreate,
     db: Session = Depends(get_db)
 ):
+
+    reference_number = generate_reference_number(
+        customer=shipment.customer,
+        product=shipment.product,
+        vendor=shipment.vendor,
+        db=db
+    )
+
     new_shipment = Shipment(
-        reference_number=shipment.reference_number,
+
+        reference_number=reference_number,
+
         customer=shipment.customer,
         vendor=shipment.vendor,
+
         pickup_location=shipment.pickup_location,
         delivery_location=shipment.delivery_location,
+
         product=shipment.product,
+
         quantity=shipment.quantity,
         quantity_unit=shipment.quantity_unit,
+
         packages=shipment.packages,
-        required_vehicle_type=shipment.required_vehicle_type,
+        manufacturing_uom=shipment.manufacturing_uom,
+
+        required_vehicle_type=
+            shipment.required_vehicle_type,
+
         transporter=shipment.transporter,
         driver=shipment.driver,
         vehicle=shipment.vehicle,
-        requested_pickup=shipment.requested_pickup,
-        required_delivery=shipment.required_delivery,
+
+        requested_pickup=
+            shipment.requested_pickup,
+
+        required_delivery=
+            shipment.required_delivery,
     )
 
     db.add(new_shipment)

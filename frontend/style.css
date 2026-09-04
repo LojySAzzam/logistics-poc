@@ -743,3 +743,19 @@ tbody tr:hover {
     color: #475569;
     font-size: 14px;
 }
+
+.input-with-unit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.input-with-unit input {
+    flex: 1;
+}
+
+.input-with-unit span {
+    font-weight: 600;
+    color: #64748b;
+    min-width: 70px;
+}

@@ -135,22 +135,19 @@
 
                     <div class="form-grid">
 
-
                         <div class="form-group">
 
-                            <label for="referenceNumber">
-                                Reference Number
+                            <label>
+                                Creation Date
                             </label>
 
                             <input
                                 type="text"
-                                id="referenceNumber"
-                                placeholder="SHP-2026-005"
-                                required
+                                id="creationDate"
+                                readonly
                             >
 
                         </div>
-
 
                         <div class="form-group">
 
@@ -158,12 +155,29 @@
                                 Customer
                             </label>
 
-                            <input
-                                type="text"
-                                id="customer"
-                                placeholder="Customer name"
-                                required
-                            >
+                            <select id="customer" required>
+
+                                <option value="">
+                                    Select Customer
+                                </option>
+
+                                <option value="Cairo Distribution Center">
+                                    Cairo Distribution Center
+                                </option>
+
+                                <option value="Alexandria Distribution Center">
+                                    Alexandria Distribution Center
+                                </option>
+
+                                <option value="Giza Distribution Center">
+                                    Giza Distribution Center
+                                </option>
+
+                                <option value="Mansoura Distribution Center">
+                                    Mansoura Distribution Center
+                                </option>
+
+                            </select>
 
                         </div>
 
@@ -174,28 +188,46 @@
                                 Vendor
                             </label>
 
-                            <input
-                                type="text"
+                            <select
                                 id="vendor"
-                                placeholder="Vendor name"
                                 required
+                                onchange="updateProducts()"
                             >
+
+                                <option value="">
+                                    Select Vendor
+                                </option>
+
+                                <option value="Nile Manufacturing">
+                                    Nile Manufacturing
+                                </option>
+
+                                <option value="Delta Industries">
+                                    Delta Industries
+                                </option>
+
+                                <option value="Egyptian Packaging Co.">
+                                    Egyptian Packaging Co.
+                                </option>
+
+                            </select>
 
                         </div>
 
 
                         <div class="form-group">
-
+                        
                             <label for="product">
                                 Product
                             </label>
-
-                            <input
-                                type="text"
-                                id="product"
-                                placeholder="Product description"
-                                required
-                            >
+                        
+                            <select id="product" required disabled>
+                        
+                                <option value="">
+                                    Select Vendor First
+                                </option>
+                        
+                            </select>
 
                         </div>
 
@@ -203,7 +235,7 @@
                         <div class="form-group">
 
                             <label for="quantity">
-                                Quantity
+                                Total Quantity in Weight
                             </label>
 
                             <input
@@ -220,13 +252,13 @@
                         <div class="form-group">
 
                             <label for="quantityUnit">
-                                Quantity Unit
+                                Weight Unit
                             </label>
 
                             <select id="quantityUnit">
 
                                 <option value="units">
-                                    Units
+                                    Select Unit              
                                 </option>
 
                                 <option value="kg">
@@ -237,12 +269,8 @@
                                     Tons
                                 </option>
 
-                                <option value="boxes">
-                                    Boxes
-                                </option>
-
-                                <option value="pieces">
-                                    Pieces
+                                <option value="grams">
+                                    Grams
                                 </option>
 
                             </select>
@@ -253,7 +281,7 @@
                         <div class="form-group">
 
                             <label for="packages">
-                                Packages
+                                Quantity in UOM
                             </label>
 
                             <input
@@ -263,6 +291,42 @@
                                 placeholder="10"
                                 required
                             >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="manufacturingUom">
+                                Manufacturing UOM
+                            </label>
+
+                            <select id="manufacturingUom" required>
+
+                                <option value="">
+                                    Select Manufacturing UOM
+                                </option>
+
+                                <option value="cartons">
+                                    Cartons
+                                </option>
+
+                                <option value="boxes">
+                                    Boxes
+                                </option>
+
+                                <option value="bags">
+                                    Bags
+                                </option>
+
+                                <option value="pallets">
+                                    Pallets
+                                </option>
+
+                                <option value="drums">
+                                    Drums
+                                </option>
+
+                            </select>
 
                         </div>
 
@@ -288,12 +352,29 @@
                                 Pickup Location
                             </label>
 
-                            <input
-                                type="text"
-                                id="pickupLocation"
-                                placeholder="Cairo Factory"
-                                required
-                            >
+                            <select id="pickupLocation" required>
+
+                                <option value="">
+                                    Select Pickup Location
+                                </option>
+
+                                <option value="Cairo Factory">
+                                    Cairo Factory
+                                </option>
+
+                                <option value="Alexandria Factory">
+                                    Alexandria Factory
+                                </option>
+
+                                <option value="Giza Warehouse">
+                                    Giza Warehouse
+                                </option>
+
+                                <option value="10th of Ramadan Factory">
+                                    10th of Ramadan Factory
+                                </option>
+
+                            </select>
 
                         </div>
 
@@ -304,19 +385,35 @@
                                 Delivery Location
                             </label>
 
-                            <input
-                                type="text"
-                                id="deliveryLocation"
-                                placeholder="Cairo Distribution Center"
-                                required
-                            >
+                            <select id="deliveryLocation" required>
+
+                                <option value="">
+                                    Select Delivery Location
+                                </option>
+
+                                <option value="Cairo Distribution Center">
+                                    Cairo Distribution Center
+                                </option>
+
+                                <option value="Alexandria Distribution Center">
+                                    Alexandria Distribution Center
+                                </option>
+
+                                <option value="Giza Distribution Center">
+                                    Giza Distribution Center
+                                </option>
+
+                                <option value="Mansoura Distribution Center">
+                                    Mansoura Distribution Center
+                                </option>
+
+                            </select>
 
                         </div>
 
                     </div>
 
                 </div>
-
 
 
                 <!-- Planning -->
@@ -400,6 +497,81 @@ const API_BASE_URL =
     "http://127.0.0.1:8000";
 
 
+
+document.getElementById(
+    "creationDate"
+).value =
+    new Date().toLocaleString();
+
+    
+
+const vendorProducts = {
+
+    "Nile Manufacturing": [
+        "Industrial Materials",
+        "Raw Materials",
+        "Chemical Materials"
+    ],
+
+    "Delta Industries": [
+        "Steel Components",
+        "Machine Parts",
+        "Metal Products"
+    ],
+
+    "Egyptian Packaging Co.": [
+        "Packaging Materials",
+        "Cartons",
+        "Plastic Containers"
+    ]
+
+};
+
+
+function updateProducts() {
+
+    const vendor =
+        document.getElementById("vendor").value;
+
+    const productSelect =
+        document.getElementById("product");
+
+
+    productSelect.innerHTML =
+        '<option value="">Select Product</option>';
+
+
+    if (!vendor || !vendorProducts[vendor]) {
+
+        productSelect.disabled = true;
+
+        productSelect.innerHTML =
+            '<option value="">Select Vendor First</option>';
+
+        return;
+    }
+
+
+    vendorProducts[vendor].forEach(
+        product => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = product;
+
+            option.textContent = product;
+
+            productSelect.appendChild(option);
+
+        }
+    );
+
+
+    productSelect.disabled = false;
+
+}
+
 document
     .getElementById("shipmentForm")
     .addEventListener(
@@ -407,13 +579,6 @@ document
         async function(event) {
 
             event.preventDefault();
-
-
-            const referenceNumber =
-                document.getElementById(
-                    "referenceNumber"
-                ).value.trim();
-
 
             const customer =
                 document.getElementById(
@@ -454,6 +619,10 @@ document
                     ).value
                 );
 
+            const manufacturingUom =
+                document.getElementById(
+                    "manufacturingUom"
+                ).value;
 
             const pickupLocation =
                 document.getElementById(
@@ -481,9 +650,6 @@ document
 
             const payload = {
 
-                reference_number:
-                    referenceNumber,
-
                 customer:
                     customer,
 
@@ -501,6 +667,9 @@ document
 
                 packages:
                     packages,
+
+                manufacturing_uom:
+                    manufacturingUom,
 
                 pickup_location:
                     pickupLocation,
