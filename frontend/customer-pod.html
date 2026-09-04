@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Delivery Confirmation - LogiFlow</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <div
+        class="login-card"
+        style="max-width: 650px;"
+    >
+
+        <div class="login-logo">
+            <h1>LogiFlow</h1>
+            <p>Delivery Confirmation</p>
+        </div>
+
+
+        <div id="loadingMessage">
+            Loading delivery information...
+        </div>
+
+
+        <div
+            id="podContent"
+            style="display: none;"
+        >
+
+            <h2>
+                Confirm Your Delivery
+            </h2>
+
+            <p style="margin-bottom: 25px;">
+                Please review the delivery information below.
+            </p>
+
+
+            <div class="detail-item">
+                <span class="detail-label">
+                    Shipment Reference
+                </span>
+
+                <strong id="referenceNumber">
+                    —
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span class="detail-label">
+                    Customer
+                </span>
+
+                <strong id="customer">
+                    —
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span class="detail-label">
+                    Product
+                </span>
+
+                <strong id="product">
+                    —
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span class="detail-label">
+                    Delivery Location
+                </span>
+
+                <strong id="deliveryLocation">
+                    —
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span class="detail-label">
+                    Planned Weight
+                </span>
+
+                <strong id="plannedWeight">
+                    —
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span class="detail-label">
+                    Planned Quantity in UOM
+                </span>
+
+                <strong id="plannedUomQuantity">
+                    —
+                </strong>
+            </div>
+
+
+            <div class="detail-item">
+                <span class="detail-label">
+                    Delivered At
+                </span>
+
+                <strong id="deliveredAt">
+                    —
+                </strong>
+            </div>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Confirm Delivery</h3>
+            
+            <p style="margin-bottom: 20px;">
+                Please confirm the quantities you received.
+            </p>
+            
+            <div class="form-group">
+            
+                <label>
+                    Received Weight
+                </label>
+            
+                <input
+                    type="number"
+                    id="receivedWeight"
+                    min="0"
+                    step="0.01"
+                >
+            
+            </div>
+            
+            <div class="form-group">
+            
+                <label>
+                    Received Quantity in UOM
+                </label>
+            
+                <input
+                    type="number"
+                    id="receivedPackages"
+                    min="0"
+                    step="1"
+                >
+            
+            </div>
+            
+            <div class="form-group">
+            
+                <label>
+                    Condition
+                </label>
+            
+                <select id="condition">
+            
+                    <option value="GOOD">
+                        Good
+                    </option>
+            
+                    <option value="DAMAGED">
+                        Damaged
+                    </option>
+            
+                    <option value="PARTIAL">
+                        Partial
+                    </option>
+            
+                </select>
+            
+            </div>
+            
+            <div class="form-group">
+            
+                <label>
+                    Notes
+                </label>
+            
+                <textarea
+                    id="notes"
+                    rows="3"
+                    placeholder="Optional notes"
+                ></textarea>
+            
+            </div>
+            
+            
+            <div
+                style="
+                    display: flex;
+                    gap: 15px;
+                    margin-top: 25px;
+                "
+            >
+            
+                <button
+                    class="primary-button"
+                    onclick="acceptDelivery()"
+                >
+                    Accept Delivery / Confirm POD
+                </button>
+            
+                <button
+                    class="secondary-button"
+                    onclick="reportIssue()"
+                >
+                    Report Delivery Issue
+                </button>
+            
+            </div>
+
+        </div>
+
+
+        <div
+            id="errorMessage"
+            class="login-error"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+const params =
+    new URLSearchParams(
+        window.location.search
+    );
+
+
+const shipmentId =
+    params.get("shipment");
+
+
+async function loadShipment() {
+
+    const errorMessage =
+        document.getElementById(
+            "errorMessage"
+        );
+
+
+    if (!shipmentId) {
+
+        document.getElementById(
+            "loadingMessage"
+        ).style.display = "none";
+
+        errorMessage.textContent =
+            "Invalid delivery confirmation link.";
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Shipment could not be found."
+            );
+
+        }
+
+
+        const shipment =
+            await response.json();
+
+
+        if (
+            shipment.status !== "DELIVERED" &&
+            shipment.status !== "CUSTOMER_CONFIRMED"
+        ) {
+
+            throw new Error(
+                "This shipment is not ready for customer confirmation."
+            );
+
+        }
+
+
+        document.getElementById(
+            "referenceNumber"
+        ).textContent =
+            shipment.reference_number;
+
+
+        document.getElementById(
+            "customer"
+        ).textContent =
+            shipment.customer;
+
+
+        document.getElementById(
+            "product"
+        ).textContent =
+            shipment.product;
+
+
+        document.getElementById(
+            "deliveryLocation"
+        ).textContent =
+            shipment.delivery_location;
+
+
+        document.getElementById(
+            "plannedWeight"
+        ).textContent =
+            `${shipment.quantity} ${shipment.quantity_unit}`;
+
+
+        document.getElementById(
+            "plannedUomQuantity"
+        ).textContent =
+            `${shipment.packages || "—"} ${formatUom(
+                shipment.manufacturing_uom
+            )}`;
+
+
+        document.getElementById(
+            "deliveredAt"
+        ).textContent =
+            shipment.delivered_at
+                ? new Date(
+                    shipment.delivered_at
+                ).toLocaleString()
+                : "—";
+
+
+        document.getElementById(
+            "loadingMessage"
+        ).style.display =
+            "none";
+
+
+        document.getElementById(
+            "podContent"
+        ).style.display =
+            "block";
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        document.getElementById(
+            "loadingMessage"
+        ).style.display =
+            "none";
+
+
+        errorMessage.textContent =
+            error.message;
+
+    }
+
+}
+
+
+function formatUom(value) {
+
+    if (!value) {
+        return "";
+    }
+
+    return value
+        .toLowerCase()
+        .replace(
+            /\b\w/g,
+            letter =>
+                letter.toUpperCase()
+        );
+
+}
+
+async function acceptDelivery() {
+
+    const receivedWeight =
+        parseFloat(
+            document.getElementById(
+                "receivedWeight"
+            ).value
+        );
+
+    const receivedPackages =
+        parseInt(
+            document.getElementById(
+                "receivedPackages"
+            ).value
+        );
+
+    const condition =
+        document.getElementById(
+            "condition"
+        ).value;
+
+    const notes =
+        document.getElementById(
+            "notes"
+        ).value.trim();
+
+
+    if (
+        !receivedWeight ||
+        receivedWeight <= 0
+    ) {
+
+        alert(
+            "Please enter the received weight."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !receivedPackages ||
+        receivedPackages <= 0
+    ) {
+
+        alert(
+            "Please enter the received quantity in UOM."
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}/pod`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        received_quantity:
+                            receivedWeight,
+
+                        received_packages:
+                            receivedPackages,
+
+                        customer_name:
+                            document.getElementById(
+                                "customer"
+                            ).textContent,
+
+                        condition,
+
+                        notes:
+                            notes || null
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "POD confirmation failed."
+            );
+
+        }
+
+
+        alert(
+            "Delivery confirmed successfully.\n\n" +
+            "Proof of Delivery has been recorded."
+        );
+
+
+        window.location.reload();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
+}
+
+loadShipment();
+
+</script>
+
+</body>
+
+</html>
