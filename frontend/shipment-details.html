@@ -222,19 +222,6 @@
                 <div class="detail-item">
 
                     <span class="detail-label">
-                        Transporter
-                    </span>
-
-                    <strong id="transporter">
-                        —
-                    </strong>
-
-                </div>
-
-
-                <div class="detail-item">
-
-                    <span class="detail-label">
                         Driver
                     </span>
 
@@ -383,7 +370,7 @@
 
                     <div>
                         <strong>Assigned</strong>
-                        <span>Transporter assigned</span>
+                        <span>Driver and vehicle assigned</span>
                     </div>
 
                 </div>
@@ -624,13 +611,6 @@ function renderShipment() {
         ).toLocaleString()
         : "—";
 
-
-    document.getElementById(
-        "transporter"
-    ).textContent =
-        shipment.transporter || "Not assigned";
-
-
     document.getElementById(
         "driver"
     ).textContent =
@@ -776,16 +756,36 @@ function renderAction() {
 
     if (shipment.status === "CREATED") {
 
-        html = `
+        const currentUser =
+            JSON.parse(
+                localStorage.getItem("logiflowUser")
+            );
 
-            <button
-                class="primary-button"
-                onclick="assignShipment()"
-            >
-                Assign Transporter
-            </button>
+        if (
+            currentUser?.role === "ASSIGNER"
+        ) {
 
-        `;
+            html = `
+
+                <button
+                    class="primary-button"
+                    onclick="goToAssignment()"
+                >
+                    Assign Shipment
+                </button>
+
+            `;
+
+        } else {
+
+            html = `
+                <p>
+                    Waiting for assignment
+                </p>
+
+            `;
+
+        }
 
     }
 
@@ -874,6 +874,13 @@ function renderAction() {
 
     renderPODSection();
     renderExceptionSection();
+
+}
+
+function goToAssignment() {
+
+    window.location.href =
+        `assignment.html?id=${shipmentId}`;
 
 }
 
