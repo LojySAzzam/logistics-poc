@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - LogiFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <div class="login-card">
+
+        <div class="login-logo">
+            <h1>LogiFlow</h1>
+            <p>Logistics Management System</p>
+        </div>
+
+        <div class="form-group">
+
+            <label for="demoUser">
+                Demo User
+            </label>
+
+            <select id="demoUser">
+
+                <option value="">
+                    Select user
+                </option>
+
+                <option value="requester">
+                    Sara Ahmed — Requester
+                </option>
+
+                <option value="assigner">
+                    Mahmoud Ali — Assigner
+                </option>
+
+                <option value="driver">
+                    Ahmed Hassan — Driver
+                </option>
+
+                <option value="customer_care">
+                    Nour Khaled — Customer Care
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button
+            class="primary-button"
+            onclick="login()"
+        >
+            Sign In
+        </button>
+
+
+        <p
+            id="loginError"
+            class="login-error"
+        ></p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const DEMO_USERS = {
+
+    requester: {
+        id: "USR-001",
+        name: "Sara Ahmed",
+        role: "REQUESTER"
+    },
+
+    assigner: {
+        id: "USR-002",
+        name: "Mahmoud Ali",
+        role: "ASSIGNER"
+    },
+
+    driver: {
+        id: "DRV-001",
+        name: "Ahmed Hassan",
+        role: "DRIVER"
+    },
+
+    customer_care: {
+        id: "USR-004",
+        name: "Nour Khaled",
+        role: "CUSTOMER_CARE"
+    }
+
+};
+
+
+function login() {
+
+    const selected =
+        document.getElementById(
+            "demoUser"
+        ).value;
+
+
+    if (!selected) {
+
+        document.getElementById(
+            "loginError"
+        ).textContent =
+            "Please select a user.";
+
+        return;
+    }
+
+
+    const user =
+        DEMO_USERS[selected];
+
+
+    localStorage.setItem(
+        "logiflowUser",
+        JSON.stringify(user)
+    );
+
+
+    /*
+        Redirect according to role.
+        We will create the specialized
+        pages progressively.
+    */
+
+    if (user.role === "DRIVER") {
+
+        window.location.href =
+            "shipments.html";
+
+    }
+
+    else if (
+        user.role === "CUSTOMER_CARE"
+    ) {
+
+        window.location.href =
+            "exceptions.html";
+
+    }
+
+    else {
+
+        window.location.href =
+            "index.html";
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>
