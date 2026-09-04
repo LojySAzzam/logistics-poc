@@ -738,7 +738,6 @@ function updateLifecycle() {
 }
 
 
-
 // =========================
 // Action Button
 // =========================
@@ -792,16 +791,38 @@ function renderAction() {
 
     else if (shipment.status === "ASSIGNED") {
 
-        html = `
+        const currentUser =
+            JSON.parse(
+                localStorage.getItem("logiflowUser")
+            );
 
-            <button
-                class="primary-button"
-                onclick="updateStatus('pickup')"
-            >
-                Confirm Pickup
-            </button>
+        if (currentUser?.role === "DRIVER") {
 
-        `;
+            html = `
+                <p>
+                    Pickup must be confirmed from
+                    <strong>My Deliveries</strong>
+                    with vendor gate photo evidence.
+                </p>
+
+                <button
+                    class="primary-button"
+                    onclick="window.location.href='driver.html'"
+                >
+                    Go to My Deliveries
+                </button>
+            `;
+
+        } else {
+
+            html = `
+                <p>
+                    Shipment assigned to driver.
+                </p>
+            `;
+
+        }
+
 
     }
 
@@ -810,13 +831,14 @@ function renderAction() {
 
         html = `
 
-            <button
-                class="primary-button"
-                onclick="updateStatus('transit')"
-            >
-                Start Transit
-            </button>
+            <div class="action-title">
+                Pickup Confirmed
+            </div>
 
+            <p class="action-description">
+                Vendor pickup has been confirmed.
+                Shipment is being moved to In Transit.
+            </p>
         `;
 
     }
@@ -824,19 +846,38 @@ function renderAction() {
 
     else if (shipment.status === "IN_TRANSIT") {
 
-        html = `
-
-            <button
-                class="primary-button"
-                onclick="updateStatus('delivery')"
-            >
-                Mark as Delivered
-            </button>
-
-        `;
-
+        const currentUser =
+        JSON.parse(
+            localStorage.getItem("logiflowUser")
+        );
+    
+        if (currentUser?.role === "DRIVER") {
+    
+            html = `
+                <p>
+                    Delivery must be confirmed from
+                    <strong>My Deliveries</strong>
+                    with customer gate photo evidence.
+                </p>
+    
+                <button
+                    class="primary-button"
+                    onclick="window.location.href='driver.html'"
+                >
+                    Go to My Deliveries
+                </button>
+            `;
+    
+        } else {
+    
+            html = `
+                <p>
+                    Shipment is currently in transit.
+                </p>
+            `;
+    
+        }
     }
-
 
     else if (shipment.status === "DELIVERED") {
 
@@ -846,7 +887,8 @@ function renderAction() {
             </div>
 
             <p class="action-description">
-                Confirm customer receipt and create the Proof of Delivery.
+                Delivery has been confirmed by the driver.
+                Waiting for customer confirmation / POD.
             </p>
         `;
 

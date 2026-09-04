@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Driver Shipments - LogiFlow</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>LogiFlow</h2>
+            <span>Management System</span>
+        </div>
+
+        <nav>
+            <a
+                href="driver.html"
+                class="nav-item active"
+            >
+                My Deliveries
+            </a>
+        </nav>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>My Deliveries</h1>
+                <p>
+                    Assigned shipments and delivery actions
+                </p>
+            </div>
+
+        </header>
+
+
+        <section class="content-card">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Assigned Shipments</h2>
+                    <p>
+                        Shipments assigned to you
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div id="driverShipments">
+
+                Loading shipments...
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+const currentUser =
+    JSON.parse(
+        localStorage.getItem("logiflowUser")
+    );
+
+
+if (
+    !currentUser ||
+    currentUser.role !== "DRIVER"
+) {
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+async function loadDriverShipments() {
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments`
+            );
+
+
+        const shipments =
+            await response.json();
+
+
+        const driverShipments =
+            shipments.filter(
+                shipment =>
+                    shipment.driver &&
+                    shipment.driver.startsWith(
+                        currentUser.id
+                    )
+            );
+
+
+        renderDriverShipments(
+            driverShipments
+        );
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "driverShipments"
+        ).innerHTML =
+            "<p>Failed to load shipments.</p>";
+
+    }
+
+}
+
+
+function renderDriverShipments(shipments) {
+
+    const container =
+        document.getElementById(
+            "driverShipments"
+        );
+
+
+    if (!shipments.length) {
+
+        container.innerHTML =
+            "<p>No shipments assigned to you.</p>";
+
+        return;
+
+    }
+
+
+    container.innerHTML =
+        shipments.map(
+            shipment => `
+
+                <div class="content-card">
+
+                    <h3>
+                        ${shipment.reference_number}
+                    </h3>
+
+                    <p>
+                        <strong>Customer:</strong>
+                        ${shipment.customer}
+                    </p>
+
+                    <p>
+                        <strong>Pickup:</strong>
+                        ${shipment.pickup_location}
+                    </p>
+
+                    <p>
+                        <strong>Delivery:</strong>
+                        ${shipment.delivery_location}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        ${formatStatus(
+                            shipment.status
+                        )}
+                    </p>
+
+
+                    ${
+                        shipment.status ===
+                        "ASSIGNED"
+
+                        ? `
+
+                            <div class="form-group">
+
+                                <label>
+                                    Vendor Gate Photo
+                                </label>
+
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    id="pickupPhoto-${shipment.id}"
+                                >
+
+                            </div>
+
+
+                            <button
+                                class="primary-button"
+                                onclick="confirmPickup(${shipment.id})"
+                            >
+                                Confirm Pickup & Start Transit
+                            </button>
+
+                        `
+
+                        : ""
+                    }
+
+
+                    ${
+                        shipment.status ===
+                        "IN_TRANSIT"
+
+                        ? `
+
+                            <div class="form-group">
+
+                                <label>
+                                    Customer Gate Photo
+                                </label>
+
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    id="deliveryPhoto-${shipment.id}"
+                                >
+
+                            </div>
+
+
+                            <button
+                                class="primary-button"
+                                onclick="confirmDelivery(${shipment.id})"
+                            >
+                                Confirm Delivery
+                            </button>
+
+                        `
+
+                        : ""
+                    }
+
+                </div>
+
+            `
+        ).join("");
+
+}
+
+
+async function confirmPickup(id) {
+
+    const photoInput =
+        document.getElementById(
+            `pickupPhoto-${id}`
+        );
+
+
+    if (
+        !photoInput ||
+        !photoInput.files.length
+    ) {
+
+        alert(
+            "Please upload the vendor gate photo first."
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        let response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${id}/pickup`,
+                {
+                    method: "PATCH"
+                }
+            );
+
+
+        if (!response.ok) {
+
+            const data =
+                await response.json();
+
+            throw new Error(
+                data.detail ||
+                "Pickup confirmation failed"
+            );
+
+        }
+
+
+        response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${id}/transit`,
+                {
+                    method: "PATCH"
+                }
+            );
+
+
+        if (!response.ok) {
+
+            const data =
+                await response.json();
+
+            throw new Error(
+                data.detail ||
+                "Failed to start transit"
+            );
+
+        }
+
+
+        alert(
+            "Pickup confirmed.\n\n" +
+            "Customer notification simulated:\n" +
+            "Your shipment is now in transit."
+        );
+
+
+        await loadDriverShipments();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
+}
+
+
+async function confirmDelivery(id) {
+
+    const photoInput =
+        document.getElementById(
+            `deliveryPhoto-${id}`
+        );
+
+
+    if (
+        !photoInput ||
+        !photoInput.files.length
+    ) {
+
+        alert(
+            "Please upload the customer gate photo first."
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${id}/delivery`,
+                {
+                    method: "PATCH"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Delivery confirmation failed"
+            );
+
+        }
+
+
+        alert(
+            "Delivery confirmed.\n\n" +
+            "Customer notification simulated:\n" +
+            "Shipment delivered and awaiting POD confirmation."
+        );
+
+
+        await loadDriverShipments();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
+}
+
+
+function formatStatus(status) {
+
+    if (!status) {
+        return "Unknown";
+    }
+
+    return status
+        .replaceAll("_", " ")
+        .toLowerCase()
+        .replace(
+            /\b\w/g,
+            letter =>
+                letter.toUpperCase()
+        );
+
+}
+
+
+loadDriverShipments();
+
+</script>
+
+</body>
+</html>
