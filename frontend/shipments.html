@@ -160,8 +160,6 @@
 
                             <th>Delivery</th>
 
-                            <th>Transporter</th>
-
                             <th>Status</th>
 
                             <th>Action</th>
@@ -175,7 +173,7 @@
 
                         <tr>
 
-                            <td colspan="7">
+                            <td colspan="6">
                                 Loading shipments...
                             </td>
 
@@ -227,6 +225,11 @@ async function loadShipments() {
         allShipments =
             await response.json();
 
+        allShipments.sort(
+            (a, b) =>
+                new Date(b.created_at) -
+                new Date(a.created_at)
+        );
 
         renderShipments(allShipments);
 
@@ -242,7 +245,7 @@ async function loadShipments() {
 
             <tr>
 
-                <td colspan="7">
+                <td colspan="6">
 
                     Unable to load shipments.
 
@@ -272,7 +275,7 @@ function renderShipments(shipments) {
 
             <tr>
 
-                <td colspan="7">
+                <td colspan="6">
 
                     No shipments found.
 
@@ -315,12 +318,6 @@ function renderShipments(shipments) {
                     ${shipment.delivery_location}
                 </td>
 
-
-                <td>
-                    ${shipment.transporter || "—"}
-                </td>
-
-
                 <td>
 
                     <span class="status-badge
@@ -335,15 +332,25 @@ function renderShipments(shipments) {
 
                 <td>
 
-                    <button
+                     <button
                         class="secondary-button"
                         onclick="viewShipment(${shipment.id})"
                     >
-
                         View
-
                     </button>
 
+                    ${
+                        shipment.status === "CREATED"
+                            ? `
+                                <button
+                                    class="primary-button"
+                                    onclick="assignShipment(${shipment.id})"
+                                >
+                                    Assign
+                                </button>
+                            `
+                            : ""
+                    }
                 </td>
 
             </tr>
@@ -404,6 +411,12 @@ function viewShipment(id) {
 
 }
 
+function assignShipment(id) {
+
+    window.location.href =
+        `assignment.html?id=${id}`;
+
+}
 
 
 // Search
@@ -431,13 +444,6 @@ document
                         shipment.customer
                             .toLowerCase()
                             .includes(search)
-
-                        ||
-
-                        (shipment.transporter || "")
-                            .toLowerCase()
-                            .includes(search)
-
                 );
 
 

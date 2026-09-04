@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Shipment Assignment - LogiFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>LogiFlow</h2>
+            <span>Management System</span>
+        </div>
+
+        <nav>
+            <a href="index.html" class="nav-item">
+                Dashboard
+            </a>
+
+            <a href="shipments.html" class="nav-item active">
+                Shipments
+            </a>
+
+            <a href="performance.html" class="nav-item">
+                Performance
+            </a>
+
+            <a href="exceptions.html" class="nav-item">
+                Exceptions
+            </a>
+        </nav>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <a
+                    href="shipments.html"
+                    class="back-link"
+                >
+                    ← Back to Shipments
+                </a>
+
+                <h1>Shipment Assignment</h1>
+
+                <p id="shipmentReference">
+                    Loading shipment...
+                </p>
+            </div>
+
+        </header>
+
+
+        <!-- Shipment Information -->
+        <section class="content-card">
+
+            <div class="section-header">
+                <div>
+                    <h2>Shipment Information</h2>
+                    <p>
+                        Review shipment requirements before assignment
+                    </p>
+                </div>
+            </div>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">
+                        Customer
+                    </span>
+
+                    <strong id="customer">
+                        —
+                    </strong>
+                </div>
+
+
+                <div class="detail-item">
+                    <span class="detail-label">
+                        Product
+                    </span>
+
+                    <strong id="product">
+                        —
+                    </strong>
+                </div>
+
+
+                <div class="detail-item">
+                    <span class="detail-label">
+                        Total Weight
+                    </span>
+
+                    <strong id="shipmentWeight">
+                        —
+                    </strong>
+                </div>
+
+
+                <div class="detail-item">
+                    <span class="detail-label">
+                        Pickup
+                    </span>
+
+                    <strong id="pickupLocation">
+                        —
+                    </strong>
+                </div>
+
+
+                <div class="detail-item">
+                    <span class="detail-label">
+                        Delivery
+                    </span>
+
+                    <strong id="deliveryLocation">
+                        —
+                    </strong>
+                </div>
+
+
+                <div class="detail-item">
+                    <span class="detail-label">
+                        Required Delivery
+                    </span>
+
+                    <strong id="requiredDelivery">
+                        —
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Assignment -->
+        <section class="content-card">
+
+            <div class="section-header">
+                <div>
+                    <h2>Driver & Vehicle Assignment</h2>
+
+                    <p>
+                        Only available and suitable resources are shown
+                    </p>
+                </div>
+            </div>
+
+
+            <div class="form-grid">
+
+                <!-- Driver -->
+                <div class="form-group">
+
+                    <label for="driver">
+                        Driver
+                    </label>
+
+                    <select id="driver" required>
+
+                        <option value="">
+                            Select available driver
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Vehicle -->
+                <div class="form-group">
+
+                    <label for="vehicle">
+                        Vehicle
+                    </label>
+
+                    <select id="vehicle" required>
+
+                        <option value="">
+                            Select suitable vehicle
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="assignmentMessage"
+                style="margin-top: 15px;"
+            ></div>
+
+
+            <div style="margin-top: 20px;">
+
+                <button
+                    class="primary-button"
+                    onclick="confirmAssignment()"
+                >
+                    Confirm Assignment
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+const API_BASE_URL =
+    "http://127.0.0.1:8000";
+
+
+const params =
+    new URLSearchParams(window.location.search);
+
+
+const shipmentId =
+    params.get("id");
+
+
+let shipment = null;
+
+
+/*
+    Temporary POC master data.
+
+    Later:
+    drivers  -> HR database/API
+    vehicles -> Fleet database/API
+*/
+
+const drivers = [
+
+    {
+        id: "DRV-001",
+        name: "Ahmed Hassan",
+        available: true
+    },
+
+    {
+        id: "DRV-002",
+        name: "Mohamed Ali",
+        available: false
+    },
+
+    {
+        id: "DRV-003",
+        name: "Omar Khaled",
+        available: true
+    },
+
+    {
+        id: "DRV-004",
+        name: "Youssef Adel",
+        available: true
+    }
+
+];
+
+
+const vehicles = [
+
+    {
+        id: "TRK-101",
+        type: "Truck",
+        maxLoadKg: 5000,
+        status: "AVAILABLE"
+    },
+
+    {
+        id: "TRK-102",
+        type: "Truck",
+        maxLoadKg: 12000,
+        status: "MAINTENANCE"
+    },
+
+    {
+        id: "TRK-103",
+        type: "Truck",
+        maxLoadKg: 10000,
+        status: "AVAILABLE"
+    },
+
+    {
+        id: "VAN-201",
+        type: "Van",
+        maxLoadKg: 1500,
+        status: "AVAILABLE"
+    }
+
+];
+
+
+
+// =========================
+// Load Shipment
+// =========================
+
+async function loadShipment() {
+
+    if (!shipmentId) {
+
+        showMessage(
+            "No shipment selected.",
+            true
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load shipment."
+            );
+
+        }
+
+
+        shipment =
+            await response.json();
+
+
+        if (shipment.status !== "CREATED") {
+
+            showMessage(
+                `This shipment is already ${formatStatus(shipment.status)}.`,
+                true
+            );
+
+        }
+
+
+        renderShipment();
+
+        loadDrivers();
+
+        loadVehicles();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            error.message,
+            true
+        );
+
+    }
+
+}
+
+
+
+// =========================
+// Shipment Information
+// =========================
+
+function renderShipment() {
+
+    document.getElementById(
+        "shipmentReference"
+    ).textContent =
+        shipment.reference_number;
+
+
+    document.getElementById(
+        "customer"
+    ).textContent =
+        shipment.customer;
+
+
+    document.getElementById(
+        "product"
+    ).textContent =
+        shipment.product;
+
+
+    document.getElementById(
+        "shipmentWeight"
+    ).textContent =
+        `${shipment.quantity} ${shipment.quantity_unit || ""}`;
+
+
+    document.getElementById(
+        "pickupLocation"
+    ).textContent =
+        shipment.pickup_location;
+
+
+    document.getElementById(
+        "deliveryLocation"
+    ).textContent =
+        shipment.delivery_location;
+
+
+    document.getElementById(
+        "requiredDelivery"
+    ).textContent =
+        shipment.required_delivery
+            ? new Date(
+                shipment.required_delivery
+            ).toLocaleString()
+            : "Not specified";
+
+}
+
+
+
+// =========================
+// Driver Filtering
+// =========================
+
+function loadDrivers() {
+
+    const driverSelect =
+        document.getElementById("driver");
+
+
+    const availableDrivers =
+        drivers.filter(
+            driver => driver.available
+        );
+
+
+    driverSelect.innerHTML = `
+
+        <option value="">
+            Select available driver
+        </option>
+
+        ${
+            availableDrivers.map(
+                driver => `
+
+                    <option value="${driver.id}">
+                        ${driver.id} — ${driver.name} — Available
+                    </option>
+
+                `
+            ).join("")
+        }
+
+    `;
+
+}
+
+
+
+// =========================
+// Vehicle Filtering
+// =========================
+
+function loadVehicles() {
+
+    const vehicleSelect =
+        document.getElementById("vehicle");
+
+
+    /*
+        Shipment quantity is currently interpreted
+        as total shipment weight.
+
+        Our dummy vehicle capacity is stored in kg.
+    */
+
+    const shipmentWeightKg =
+        convertToKg(
+            shipment.quantity,
+            shipment.quantity_unit
+        );
+
+
+    const suitableVehicles =
+        vehicles.filter(
+            vehicle =>
+
+                vehicle.status === "AVAILABLE"
+
+                &&
+
+                vehicle.maxLoadKg >= shipmentWeightKg
+        );
+
+
+    vehicleSelect.innerHTML = `
+
+        <option value="">
+            Select suitable vehicle
+        </option>
+
+        ${
+            suitableVehicles.map(
+                vehicle => `
+
+                    <option value="${vehicle.id}">
+
+                        ${vehicle.id}
+                        — ${vehicle.type}
+                        — Max ${vehicle.maxLoadKg.toLocaleString()} kg
+                        — Available
+
+                    </option>
+
+                `
+            ).join("")
+        }
+
+    `;
+
+
+    if (suitableVehicles.length === 0) {
+
+        showMessage(
+            "No available vehicle can currently carry this shipment.",
+            true
+        );
+
+    }
+
+}
+
+
+
+// =========================
+// Weight Conversion
+// =========================
+
+function convertToKg(
+    quantity,
+    unit
+) {
+
+    const normalizedUnit =
+        (unit || "").toLowerCase();
+
+
+    if (
+        normalizedUnit === "tons"
+        ||
+        normalizedUnit === "ton"
+    ) {
+
+        return quantity * 1000;
+
+    }
+
+
+    if (
+        normalizedUnit === "grams"
+        ||
+        normalizedUnit === "gram"
+    ) {
+
+        return quantity / 1000;
+
+    }
+
+
+    return quantity;
+
+}
+
+
+
+// =========================
+// Confirm Assignment
+// =========================
+
+async function confirmAssignment() {
+
+    if (!shipment) {
+        return;
+    }
+
+
+    if (shipment.status !== "CREATED") {
+
+        showMessage(
+            "Only created shipments can be assigned.",
+            true
+        );
+
+        return;
+    }
+
+
+    const driverId =
+        document.getElementById(
+            "driver"
+        ).value;
+
+
+    const vehicleId =
+        document.getElementById(
+            "vehicle"
+        ).value;
+
+
+    if (!driverId || !vehicleId) {
+
+        showMessage(
+            "Please select both a driver and vehicle.",
+            true
+        );
+
+        return;
+    }
+
+
+    const selectedDriver =
+        drivers.find(
+            driver =>
+                driver.id === driverId
+        );
+
+
+    const selectedVehicle =
+        vehicles.find(
+            vehicle =>
+                vehicle.id === vehicleId
+        );
+
+
+    /*
+        Recheck availability at confirmation.
+
+        In production this validation should
+        happen on the backend/database too.
+    */
+
+    if (!selectedDriver?.available) {
+
+        showMessage(
+            "The selected driver is no longer available.",
+            true
+        );
+
+        return;
+    }
+
+
+    if (
+        !selectedVehicle
+        ||
+        selectedVehicle.status !== "AVAILABLE"
+    ) {
+
+        showMessage(
+            "The selected vehicle is no longer available.",
+            true
+        );
+
+        return;
+    }
+
+
+    const shipmentWeightKg =
+        convertToKg(
+            shipment.quantity,
+            shipment.quantity_unit
+        );
+
+
+    if (
+        selectedVehicle.maxLoadKg
+        <
+        shipmentWeightKg
+    ) {
+
+        showMessage(
+            "The selected vehicle cannot carry this shipment.",
+            true
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}/assignment`,
+                {
+                    method: "PATCH",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        /*
+                            Existing backend still expects
+                            transporter, so temporarily send
+                            the logistics company itself.
+                        */
+
+                        transporter:
+                            "Internal Fleet",
+
+                        driver:
+                            `${selectedDriver.id} - ${selectedDriver.name}`,
+
+                        vehicle:
+                            selectedVehicle.id
+
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Assignment failed."
+            );
+
+        }
+
+
+        alert(
+            `Shipment ${shipment.reference_number} assigned successfully!`
+        );
+
+
+        window.location.href =
+            `shipment-details.html?id=${shipmentId}`;
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            error.message,
+            true
+        );
+
+    }
+
+}
+
+
+
+// =========================
+// Message
+// =========================
+
+function showMessage(
+    message,
+    isError = false
+) {
+
+    const container =
+        document.getElementById(
+            "assignmentMessage"
+        );
+
+
+    container.textContent =
+        message;
+
+
+    container.style.fontWeight =
+        "600";
+
+
+    container.style.color =
+        isError
+            ? "#b91c1c"
+            : "#166534";
+
+}
+
+
+
+// =========================
+// Helpers
+// =========================
+
+function formatStatus(status) {
+
+    if (!status) {
+        return "Unknown";
+    }
+
+
+    return status
+
+        .replaceAll("_", " ")
+
+        .toLowerCase()
+
+        .replace(
+            /\b\w/g,
+            letter =>
+                letter.toUpperCase()
+        );
+
+}
+
+
+loadShipment();
+
+</script>
+
+</body>
+
+</html>
