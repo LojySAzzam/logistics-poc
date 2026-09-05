@@ -308,6 +308,55 @@ async function loadShipment() {
                 "This shipment is not ready for customer confirmation."
             );
 
+        if (
+                shipment.status === "CUSTOMER_CONFIRMED"
+            ) {
+            
+                document.getElementById(
+                    "loadingMessage"
+                ).style.display =
+                    "none";
+            
+                document.getElementById(
+                    "podContent"
+                ).innerHTML = `
+                    <div style="
+                        text-align: center;
+                        padding: 30px;
+                    ">
+            
+                        <h2>
+                            Delivery Confirmed
+                        </h2>
+            
+                        <p style="
+                            margin-top: 15px;
+                            font-size: 18px;
+                        ">
+                            Thank you. Your Proof of Delivery
+                            has already been recorded.
+                        </p>
+            
+                        <p style="
+                            margin-top: 10px;
+                            color: #64748b;
+                        ">
+                            Shipment:
+                            <strong>
+                                ${shipment.reference_number}
+                            </strong>
+                        </p>
+            
+                    </div>
+                `;
+            
+                document.getElementById(
+                    "podContent"
+                ).style.display =
+                    "block";
+            
+                return;
+            }
         }
 
 
@@ -515,7 +564,120 @@ async function acceptDelivery() {
         );
 
 
-        window.location.reload();
+        document.getElementById(
+            "podContent"
+        ).innerHTML = `
+            <div style="
+                text-align: center;
+                padding: 40px 20px;
+            ">
+        
+                <h2>
+                    Delivery Confirmed ✓
+                </h2>
+        
+                <p style="
+                    margin-top: 15px;
+                    font-size: 18px;
+                ">
+                    Thank you.
+                    Your Proof of Delivery has been recorded successfully.
+                </p>
+        
+                <p style="
+                    margin-top: 15px;
+                    color: #64748b;
+                ">
+                    Shipment:
+                    <strong>
+                        ${document.getElementById("referenceNumber").textContent}
+                    </strong>
+                </p>
+        
+                <p style="
+                    margin-top: 20px;
+                    color: #64748b;
+                ">
+                    No further action is required.
+                </p>
+        
+            </div>
+        `;
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
+}
+
+async function reportIssue() {
+
+    const issueDescription =
+        prompt(
+            "Please describe the delivery issue:"
+        );
+
+
+    if (
+        !issueDescription ||
+        !issueDescription.trim()
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}/exceptions`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        exception_type:
+                            "DELIVERY_ISSUE",
+
+                        severity:
+                            "HIGH",
+
+                        description:
+                            issueDescription.trim()
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Failed to report issue."
+            );
+
+        }
+
+
+        alert(
+            "Delivery issue reported.\n\n" +
+            "Customer Care has been notified."
+        );
 
 
     } catch (error) {

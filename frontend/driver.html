@@ -230,6 +230,26 @@ function renderDriverShipments(shipments) {
                         : ""
                     }
 
+                    ${
+                        shipment.status === "PICKED_UP"
+                    
+                        ? `
+                            <p style="margin-top: 15px;">
+                                Pickup has already been confirmed.
+                                Continue the shipment to transit.
+                            </p>
+                    
+                            <button
+                                class="primary-button"
+                                onclick="startTransit(${shipment.id})"
+                            >
+                                Continue to In Transit
+                            </button>
+                        `
+                    
+                        : ""
+                    }
+
 
                     ${
                         shipment.status ===
@@ -427,6 +447,52 @@ async function confirmDelivery(id) {
     }
 
 }
+
+async function startTransit(id) {
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${id}/transit`,
+                {
+                    method: "PATCH"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Failed to start transit."
+            );
+
+        }
+
+
+        alert(
+            "Shipment is now In Transit."
+        );
+
+
+        await loadDriverShipments();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+    }
+
+}
+
 
 
 function formatStatus(status) {
