@@ -492,6 +492,60 @@ def resolve_exception(
         "resolved_at": exception.resolved_at
     }
 
+@app.patch(
+    "/shipments/{shipment_id}/exceptions/{exception_id}/reject"
+)
+def reject_exception(
+    shipment_id: int,
+    exception_id: int,
+    db: Session = Depends(get_db)
+):
+
+    shipment = db.query(Shipment).filter(
+        Shipment.id == shipment_id
+    ).first()
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    exception = db.query(ShipmentException).filter(
+        ShipmentException.id == exception_id,
+        ShipmentException.shipment_id == shipment_id
+    ).first()
+
+    if exception is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Exception not found"
+        )
+
+    if exception.status == "RESOLVED":
+        raise HTTPException(
+            status_code=400,
+            detail="Issue is already resolved"
+        )
+
+    exception.status = "RESOLVED"
+    exception.resolved_at = datetime.now(timezone.utc)
+
+    shipment.status = "REJECTED_RETURN"
+
+    db.commit()
+    db.refresh(exception)
+    db.refresh(shipment)
+
+    return {
+        "message": "Delivery rejected and shipment marked for return",
+        "exception_id": exception.id,
+        "shipment_id": shipment.id,
+        "shipment_status": shipment.status,
+        "status": exception.status,
+        "resolved_at": exception.resolved_at
+    }
+
 @app.get("/exceptions")
 def get_exceptions(
     db: Session = Depends(get_db)

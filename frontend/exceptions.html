@@ -243,7 +243,7 @@ async function loadExceptions() {
         if (!response.ok) {
 
             throw new Error(
-                "Failed to load exceptions"
+                "Failed to load issues"
             );
 
         }
@@ -251,6 +251,8 @@ async function loadExceptions() {
 
         exceptions =
             await response.json();
+            
+        console.log("Loaded issues:", exceptions);
 
 
         renderExceptions();
@@ -279,7 +281,6 @@ async function loadExceptions() {
     }
 
 }
-
 
 
 function renderExceptionKPIs() {
@@ -411,28 +412,33 @@ function renderExceptions() {
                         item.status === "OPEN"
 
                         ? `
+                            <div style="
+                                display: flex;
+                                gap: 8px;
+                                flex-wrap: wrap;
+                            ">
 
-                            <button
-                                class="primary-button"
-                                onclick="
-                                    resolveException(
+                                <button
+                                    class="primary-button"
+                                    onclick="resolveException(${item.shipment_id}, ${item.id})"
+                                >
+                                    Resolve
+                                </button>
+
+                                <button
+                                    class="secondary-button"
+                                    onclick="rejectDelivery(
                                         ${item.shipment_id},
                                         ${item.id}
-                                    )
-                                "
-                            >
-                                Resolve
-                            </button>
+                                    )"
+                                >
+                                    Reject / Return
+                                </button>
 
+                            </div>
                           `
 
-                        : `
-
-                            <span class="resolved-text">
-                                Resolved
-                            </span>
-
-                          `
+                        : "Resolved"
                     }
 
                 </td>
@@ -443,6 +449,54 @@ function renderExceptions() {
 
 }
 
+async function rejectDelivery(
+    shipmentId,
+    exceptionId
+) {
+
+    const confirmed =
+        confirm(
+            "Reject this delivery and mark the shipment for return?"
+        );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${shipmentId}/exceptions/${exceptionId}/reject`,
+                {
+                    method: "PATCH"
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Failed to reject delivery."
+            );
+        }
+
+        alert(
+            "Delivery rejected.\n\n" +
+            "Shipment marked for return."
+        );
+
+        await loadExceptions();
+
+    } catch (error) {
+
+        console.error(error);
+        alert(error.message);
+    }
+}
 
 
 async function resolveException(
@@ -452,7 +506,7 @@ async function resolveException(
 
     const confirmed =
         confirm(
-            "Resolve this exception?"
+            "Resolve this issue?"
         );
 
 
@@ -480,14 +534,14 @@ async function resolveException(
 
             throw new Error(
                 data.detail ||
-                "Failed to resolve exception"
+                "Failed to resolve issue."
             );
 
         }
 
 
         alert(
-            "Exception resolved successfully!"
+            "Issue resolved successfully!"
         );
 
 
