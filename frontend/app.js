@@ -335,6 +335,294 @@ function formatDate(dateString) {
     });
 }
 
+// =========================
+// Notifications
+// =========================
+
+function getNotifications() {
+
+    const notifications =
+        JSON.parse(
+            localStorage.getItem(
+                "logiflowNotifications"
+            )
+        ) || [];
+
+    const now =
+        new Date().getTime();
+
+    const oneDay =
+        24 * 60 * 60 * 1000;
+
+
+    // Keep only notifications
+    // created during the last 24 hours
+
+    const recentNotifications =
+        notifications.filter(notification => {
+
+            const created =
+                new Date(
+                    notification.createdAt
+                ).getTime();
+
+            return (
+                now - created
+                <= oneDay
+            );
+        });
+
+
+    // Remove expired notifications
+    localStorage.setItem(
+        "logiflowNotifications",
+        JSON.stringify(
+            recentNotifications
+        )
+    );
+
+
+    return recentNotifications;
+}
+
+
+function loadNotifications() {
+
+    const currentUser =
+        JSON.parse(
+            localStorage.getItem(
+                "logiflowUser"
+            )
+        );
+
+
+    if (!currentUser) {
+        return;
+    }
+
+
+    const notifications =
+        getNotifications()
+            .filter(notification =>
+                notification.role ===
+                currentUser.role
+            )
+            .sort(
+                (a, b) =>
+                    new Date(b.createdAt)
+                    -
+                    new Date(a.createdAt)
+            );
+
+
+    const unread =
+        notifications.filter(
+            notification =>
+                !notification.read
+        ).length;
+
+
+    const badge =
+        document.getElementById(
+            "notificationBadge"
+        );
+
+
+    if (badge) {
+
+        if (unread > 0) {
+
+            badge.textContent =
+                unread > 99
+                    ? "99+"
+                    : unread;
+
+            badge.style.display =
+                "flex";
+
+        } else {
+
+            badge.style.display =
+                "none";
+        }
+    }
+
+
+    renderNotifications(
+        notifications
+    );
+}
+
+
+
+function renderNotifications(
+    notifications
+) {
+
+    const list =
+        document.getElementById(
+            "notificationList"
+        );
+
+
+    if (!list) {
+        return;
+    }
+
+
+    if (notifications.length === 0) {
+
+        list.innerHTML = `
+            <div class="notification-empty">
+                No notifications in the last 24 hours.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    list.innerHTML =
+        notifications.map(
+            notification => `
+
+                <div
+                    class="notification-item
+                    ${notification.read ? "" : "unread"}"
+                    onclick="markNotificationRead(
+                        '${notification.id}'
+                    )"
+                >
+
+                    <div class="notification-message">
+                        ${notification.message}
+                    </div>
+
+                    <div class="notification-time">
+                        ${formatNotificationTime(
+                            notification.createdAt
+                        )}
+                    </div>
+
+                </div>
+
+            `
+        ).join("");
+}
+
+
+
+function toggleNotifications() {
+
+    const panel =
+        document.getElementById(
+            "notificationPanel"
+        );
+
+    if (panel) {
+        panel.classList.toggle(
+            "show"
+        );
+    }
+}
+
+
+
+function markNotificationRead(id) {
+
+    const notifications =
+        getNotifications();
+
+
+    const notification =
+        notifications.find(
+            item =>
+                item.id === id
+        );
+
+
+    if (notification) {
+        notification.read = true;
+    }
+
+
+    localStorage.setItem(
+        "logiflowNotifications",
+        JSON.stringify(
+            notifications
+        )
+    );
+
+
+    loadNotifications();
+}
+
+
+
+function markAllNotificationsRead() {
+
+    const currentUser =
+        JSON.parse(
+            localStorage.getItem(
+                "logiflowUser"
+            )
+        );
+
+
+    if (!currentUser) {
+        return;
+    }
+
+
+    const notifications =
+        getNotifications();
+
+
+    notifications.forEach(
+        notification => {
+
+            if (
+                notification.role ===
+                currentUser.role
+            ) {
+
+                notification.read =
+                    true;
+            }
+        }
+    );
+
+
+    localStorage.setItem(
+        "logiflowNotifications",
+        JSON.stringify(
+            notifications
+        )
+    );
+
+
+    loadNotifications();
+}
+
+
+
+function formatNotificationTime(
+    createdAt
+) {
+
+    const date =
+        new Date(createdAt);
+
+    return date.toLocaleString(
+        "en-GB",
+        {
+            hour: "2-digit",
+            minute: "2-digit",
+            day: "2-digit",
+            month: "short"
+        }
+    );
+}
 
 // =========================
 // Start Dashboard
@@ -342,3 +630,4 @@ function formatDate(dateString) {
 
 loadDashboard();
 applyRolePermissions();
+loadNotifications();

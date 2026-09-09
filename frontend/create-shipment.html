@@ -723,6 +723,36 @@ async function loadShipmentForEdit() {
     }
 }
 
+function createNotification(role, message) {
+
+    const notifications =
+        JSON.parse(
+            localStorage.getItem("logiflowNotifications")
+        ) || [];
+
+    notifications.push({
+        id:
+            "NOTIF-" +
+            Date.now() +
+            "-" +
+            Math.random().toString(36).slice(2, 7),
+
+        role: role,
+        message: message,
+        createdAt: new Date().toISOString(),
+        read: false
+    });
+
+    localStorage.setItem(
+        "logiflowNotifications",
+        JSON.stringify(notifications)
+    );
+}
+
+// =========================
+// Submit Handler
+// =========================
+
 document
     .getElementById("shipmentForm")
     .addEventListener(
@@ -890,6 +920,11 @@ document
                     );
                 
                 } else {
+
+                    createNotification(
+                        "ASSIGNER",
+                        `New shipment request ${data.reference_number} requires assignment.`
+                    );
 
                     alert(
                         `Shipment ${data.reference_number} created successfully!`

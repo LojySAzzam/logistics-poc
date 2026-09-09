@@ -615,6 +615,32 @@ async function acceptDelivery() {
 
 }
 
+function createNotification(role, message) {
+
+    const notifications =
+        JSON.parse(
+            localStorage.getItem("logiflowNotifications")
+        ) || [];
+
+    notifications.push({
+        id:
+            "NOTIF-" +
+            Date.now() +
+            "-" +
+            Math.random().toString(36).slice(2, 7),
+
+        role: role,
+        message: message,
+        createdAt: new Date().toISOString(),
+        read: false
+    });
+
+    localStorage.setItem(
+        "logiflowNotifications",
+        JSON.stringify(notifications)
+    );
+}
+
 async function reportIssue() {
 
     const issueDescription =
@@ -673,7 +699,16 @@ async function reportIssue() {
 
         }
 
-
+        const referenceNumber =
+            document.getElementById(
+                "referenceNumber"
+            ).textContent;
+        
+        createNotification(
+            "CUSTOMER_CARE",
+            `Delivery issue reported for shipment ${referenceNumber}.`
+        );
+        
         alert(
             "Delivery issue reported.\n\n" +
             "Customer Care has been notified."
