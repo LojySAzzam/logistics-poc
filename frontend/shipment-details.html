@@ -70,6 +70,7 @@
             <a
                 href="exceptions.html"
                 class="nav-item"
+                id="issuesNav"
             >
                 Issues
             </a>
@@ -461,10 +462,6 @@
 
             </div>
 
-            <div id="podSection" class="action-section"></div>
-
-            <div id="exceptionSection" class="action-section"></div>
-
         </section>
 
 
@@ -479,17 +476,45 @@
 const API_BASE_URL =
     "http://127.0.0.1:8000";
 
+// =========================
+// Current User / Role
+// =========================
+
+const currentUser =
+    JSON.parse(
+        localStorage.getItem("logiflowUser")
+    );
+
+
+// No login -> return to login page
+if (!currentUser) {
+
+    window.location.href = "login.html";
+
+}
+
+
+// Issues should only be visible to Customer Care
+const issuesNav =
+    document.getElementById("issuesNav");
+
+if (
+    issuesNav &&
+    currentUser?.role !== "CUSTOMER_CARE"
+) {
+
+    issuesNav.style.display = "none";
+
+}
+
 
 const params =
     new URLSearchParams(window.location.search);
 
-
 const shipmentId =
     params.get("id");
 
-
 let shipment = null;
-
 
 
 // =========================
@@ -936,8 +961,6 @@ function renderAction() {
 
     container.innerHTML = html;
 
-    renderPODSection();
-    renderExceptionSection();
 
 }
 
@@ -954,510 +977,6 @@ function editRequest() {
         `create-shipment.html?edit=${shipmentId}`;
 
 }
-
-
-function renderPODSection() {
-
-    const container =
-        document.getElementById("podSection");
-
-
-    if (shipment.status !== "DELIVERED") {
-
-        container.innerHTML = "";
-
-        return;
-    }
-
-
-    container.innerHTML = `
-
-        <div class="action-title">
-            Proof of Delivery
-        </div>
-
-        <p class="action-description">
-            Confirm the quantity received by the customer.
-        </p>
-
-
-        <div class="form-grid">
-
-            <div class="form-group">
-
-                <label>
-                    Received Weight
-                </label>
-
-                <div class="input-with-unit">
-
-                    <input
-                        type="number"
-                        id="receivedQuantity"
-                        min="1"
-                        value="${shipment.quantity}"
-                    >
-                    <span>
-                        ${shipment.quantity_unit || ""}
-                    </span>
-                </div>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label>
-                    Received Quantity in UOM
-                </label>
-
-                <div class="input-with-unit">
-
-                    <input
-                        type="number"
-                        id="receivedPackages"
-                        min="1"
-                        value="${shipment.packages || ""}"
-                    >
-                    <span>
-                       ${
-                            shipment.manufacturing_uom
-                                ? shipment.manufacturing_uom
-                                    .charAt(0)
-                                    .toUpperCase()
-                                    + shipment.manufacturing_uom.slice(1)
-                                : ""
-                        }
-                    </span>
-                </div>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label>
-                    Customer Name
-                </label>
-
-                <input
-                    type="text"
-                    id="customerName"
-                    value="${shipment.customer}"
-                >
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label>
-                    Condition
-                </label>
-
-                <select id="condition">
-
-                    <option value="GOOD">
-                        Good
-                    </option>
-
-                    <option value="DAMAGED">
-                        Damaged
-                    </option>
-
-                    <option value="PARTIAL">
-                        Partial
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <div class="form-group">
-
-            <label>
-                Notes
-            </label>
-
-            <textarea
-                id="podNotes"
-                placeholder="Add delivery notes..."
-            ></textarea>
-
-        </div>
-
-
-        <button
-            class="primary-button"
-            onclick="createPOD()"
-        >
-            Confirm Customer Receipt
-        </button>
-    `;
-}
-
-async function createPOD() {
-
-    const receivedQuantity =
-        Number(
-            document.getElementById(
-                "receivedQuantity"
-            ).value
-        );
-
-
-    const receivedPackages =
-        Number(
-            document.getElementById(
-                "receivedPackages"
-            ).value
-        );
-
-
-    const customerName =
-        document.getElementById(
-            "customerName"
-        ).value;
-
-
-    const condition =
-        document.getElementById(
-            "condition"
-        ).value;
-
-
-    const notes =
-        document.getElementById(
-            "podNotes"
-        ).value;
-
-
-    if (!receivedQuantity || !customerName) {
-
-        alert(
-            "Please enter the received quantity and customer name."
-        );
-
-        return;
-    }
-
-
-    try {
-
-        const response = await fetch(
-            `${API_BASE_URL}/shipments/${shipmentId}/pod`,
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    received_quantity: receivedQuantity,
-                    received_packages: receivedPackages || null,
-                    customer_name: customerName,
-                    condition: condition,
-                    notes: notes || null
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-
-            throw new Error(
-                data.detail ||
-                "Failed to create POD"
-            );
-
-        }
-
-        alert("Proof of Delivery created successfully!");
-
-
-        // Reload the complete shipment from the API
-        await loadShipment();
-
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-    }
-
-}
-
-function renderExceptionSection() {
-
-    const container =
-        document.getElementById(
-            "exceptionSection"
-        );
-
-
-    container.innerHTML = `
-
-        <div class="exception-box">
-
-            <div class="action-title">
-                Report Exception
-            </div>
-
-            <p class="action-description">
-                Record an issue affecting the shipment.
-            </p>
-
-
-            <div class="form-grid">
-
-                <div class="form-group">
-
-                    <label>
-                        Exception Type
-                    </label>
-
-                    <select id="exceptionType">
-
-                        <option value="DAMAGED_GOODS">
-                            Damaged Goods
-                        </option>
-
-                        <option value="DELAY">
-                            Delivery Delay
-                        </option>
-
-                        <option value="SHORTAGE">
-                            Quantity Shortage
-                        </option>
-
-                        <option value="WRONG_DELIVERY">
-                            Wrong Delivery
-                        </option>
-
-                        <option value="OTHER">
-                            Other
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label>
-                        Severity
-                    </label>
-
-                    <select id="exceptionSeverity">
-
-                        <option value="LOW">
-                            Low
-                        </option>
-
-                        <option value="MEDIUM">
-                            Medium
-                        </option>
-
-                        <option value="HIGH">
-                            High
-                        </option>
-
-                        <option value="CRITICAL">
-                            Critical
-                        </option>
-
-                    </select>
-
-                </div>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label>
-                    Description
-                </label>
-
-                <textarea
-                    id="exceptionDescription"
-                    placeholder="Describe the issue..."
-                ></textarea>
-
-            </div>
-
-
-            <button
-                class="secondary-button"
-                onclick="createException()"
-            >
-                Report Exception
-            </button>
-
-        </div>
-    `;
-}
-
-async function createException() {
-
-    const exceptionType =
-        document.getElementById(
-            "exceptionType"
-        ).value;
-
-
-    const severity =
-        document.getElementById(
-            "exceptionSeverity"
-        ).value;
-
-
-    const description =
-        document.getElementById(
-            "exceptionDescription"
-        ).value;
-
-
-    if (!description) {
-
-        alert(
-            "Please describe the exception."
-        );
-
-        return;
-    }
-
-
-    try {
-
-        const response = await fetch(
-            `${API_BASE_URL}/shipments/${shipmentId}/exceptions`,
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    exception_type: exceptionType,
-                    description: description,
-                    severity: severity
-                })
-            }
-        );
-
-
-        const data = await response.json();
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                data.detail ||
-                "Failed to create exception"
-            );
-
-        }
-
-
-        alert(
-            "Exception reported successfully!"
-        );
-
-
-        // Reload the complete shipment object
-        await loadShipment();
-
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-    }
-
-}
-
-// =========================
-// Assign Shipment
-// =========================
-
-async function assignShipment() {
-
-    const transporter =
-        prompt(
-            "Enter transporter:",
-            shipment.transporter || "ABC Transport"
-        );
-
-
-    if (!transporter) {
-        return;
-    }
-
-
-    const driver =
-        prompt(
-            "Enter driver:",
-            shipment.driver || "Ahmed Hassan"
-        );
-
-
-    if (!driver) {
-        return;
-    }
-
-
-    const vehicle =
-        prompt(
-            "Enter vehicle:",
-            shipment.vehicle || "Truck-120"
-        );
-
-
-    if (!vehicle) {
-        return;
-    }
-
-
-    await sendRequest(
-        `/shipments/${shipmentId}/assignment`,
-        "PATCH",
-        {
-            transporter,
-            driver,
-            vehicle
-        }
-    );
-
-}
-
-
-
-// =========================
-// Lifecycle Requests
-// =========================
-
-async function updateStatus(action) {
-
-    await sendRequest(
-        `/shipments/${shipmentId}/${action}`,
-        "PATCH"
-    );
-
-}
-
-
 
 // =========================
 // API Request
