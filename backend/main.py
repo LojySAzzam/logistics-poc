@@ -211,6 +211,60 @@ def get_shipment(
 
     return shipment
 
+@app.patch(
+    "/shipments/{shipment_id}",
+    response_model=ShipmentResponse
+)
+def update_shipment(
+    shipment_id: int,
+    update: ShipmentCreate,
+    db: Session = Depends(get_db)
+):
+
+    shipment = (
+        db.query(Shipment)
+        .filter(Shipment.id == shipment_id)
+        .first()
+    )
+
+    if shipment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Shipment not found"
+        )
+
+    # Request can only be edited before assignment
+    if shipment.status != "CREATED":
+        raise HTTPException(
+            status_code=400,
+            detail="Only CREATED shipments can be edited"
+        )
+
+    shipment.customer = update.customer
+    shipment.vendor = update.vendor
+    shipment.product = update.product
+
+    shipment.quantity = update.quantity
+    shipment.quantity_unit = update.quantity_unit
+
+    shipment.packages = update.packages
+    shipment.manufacturing_uom = update.manufacturing_uom
+
+    shipment.pickup_location = update.pickup_location
+    shipment.delivery_location = update.delivery_location
+
+    shipment.requested_pickup = update.requested_pickup
+    shipment.required_delivery = update.required_delivery
+
+    shipment.required_vehicle_type = (
+        update.required_vehicle_type
+    )
+
+    db.commit()
+    db.refresh(shipment)
+
+    return shipment
+
 @app.patch("/shipments/{shipment_id}/status", response_model=ShipmentResponse)
 def update_shipment_status(
     shipment_id: int,

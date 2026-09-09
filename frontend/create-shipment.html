@@ -496,6 +496,14 @@
 const API_BASE_URL =
     "http://127.0.0.1:8000";
 
+const params =
+    new URLSearchParams(window.location.search);
+
+const editShipmentId =
+    params.get("edit");
+
+const isEditMode =
+    editShipmentId !== null;
 
 
 document.getElementById(
@@ -570,6 +578,127 @@ function updateProducts() {
 
     productSelect.disabled = false;
 
+}
+
+async function loadShipmentForEdit() {
+
+    if (!isEditMode) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE_URL}/shipments/${editShipmentId}`
+            );
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to load shipment for editing"
+            );
+        }
+
+        const shipment =
+            await response.json();
+
+
+        if (shipment.status !== "CREATED") {
+
+            alert(
+                "This shipment can no longer be edited because it has already entered the operational workflow."
+            );
+
+            window.location.href =
+                `shipment-details.html?id=${editShipmentId}`;
+
+            return;
+        }
+
+
+        // Basic Information
+
+        document.getElementById(
+            "customer"
+        ).value = shipment.customer;
+
+        document.getElementById(
+            "vendor"
+        ).value = shipment.vendor;
+
+
+        // Load products for selected vendor
+        updateProducts();
+
+        document.getElementById(
+            "product"
+        ).value = shipment.product;
+
+
+        document.getElementById(
+            "quantity"
+        ).value = shipment.quantity;
+
+        document.getElementById(
+            "quantityUnit"
+        ).value = shipment.quantity_unit || "";
+
+        document.getElementById(
+            "packages"
+        ).value = shipment.packages || "";
+
+        document.getElementById(
+            "manufacturingUom"
+        ).value = shipment.manufacturing_uom || "";
+
+
+        // Route
+
+        document.getElementById(
+            "pickupLocation"
+        ).value = shipment.pickup_location;
+
+        document.getElementById(
+            "deliveryLocation"
+        ).value = shipment.delivery_location;
+
+
+        // Dates
+
+        if (shipment.requested_pickup) {
+
+            document.getElementById(
+                "requestedPickup"
+            ).value =
+                shipment.requested_pickup.slice(0, 16);
+        }
+
+        if (shipment.required_delivery) {
+
+            document.getElementById(
+                "requiredDelivery"
+            ).value =
+                shipment.required_delivery.slice(0, 16);
+        }
+
+
+        // Change page wording
+
+        document.querySelector("h1").textContent =
+            "Edit Shipment Request";
+
+        document.querySelector(
+            'button[type="submit"]'
+        ).textContent =
+            "Save Changes";
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+    }
 }
 
 document
@@ -692,12 +821,23 @@ document
 
             try {
 
+                const endpoint =
+                    isEditMode
+                        ? `${API_BASE_URL}/shipments/${editShipmentId}`
+                        : `${API_BASE_URL}/shipments`;
+                
+                const method =
+                    isEditMode
+                        ? "PATCH"
+                        : "POST";
+                
+                
                 const response =
                     await fetch(
-                        `${API_BASE_URL}/shipments`,
+                        endpoint,
                         {
-                            method: "POST",
-
+                            method: method,
+                            
                             headers: {
                                 "Content-Type":
                                     "application/json"
@@ -714,7 +854,6 @@ document
 
 
                 if (!response.ok) {
-
                     throw new Error(
                         data.detail ||
                         "Failed to create shipment"
@@ -723,13 +862,19 @@ document
                 }
 
 
-                alert(
-                    `Shipment ${data.reference_number} created successfully!`
-                );
+                if (isEditMode) {
+                    alert(
+                        `Shipment ${data.reference_number} updated successfully!`
+                    );
+                
+                } else {
 
+                    alert(
+                        `Shipment ${data.reference_number} created successfully!`
+                    );
+                }
 
-                window.location.href =
-                    `shipment-details.html?id=${data.id}`;
+                window.location.href ="index.html";
 
 
             } catch (error) {
@@ -743,6 +888,8 @@ document
         }
     );
 
+    loadShipmentForEdit();
+    
 </script>
 
 </body>

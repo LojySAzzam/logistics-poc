@@ -65,7 +65,7 @@
                 href="exceptions.html"
                 class="nav-item"
             >
-                Exceptions
+                Issues
             </a>
 
         </nav>
@@ -759,31 +759,47 @@ function renderAction() {
             JSON.parse(
                 localStorage.getItem("logiflowUser")
             );
+            console.log("Shipment details user:", currentUser);
+            console.log("Shipment status:", shipment.status);
 
         if (
             currentUser?.role === "ASSIGNER"
         ) {
-
+        
             html = `
-
                 <button
                     class="primary-button"
                     onclick="goToAssignment()"
                 >
                     Assign Shipment
                 </button>
-
             `;
-
+        
+        } else if (
+            currentUser?.role === "REQUESTER"
+        ) {
+        
+            html = `
+                <button
+                    class="primary-button"
+                    onclick="editRequest()"
+                >
+                    Edit Request
+                </button>
+        
+                <p class="action-description">
+                    You can edit this request until it is assigned.
+                </p>
+            `;
+        
         } else {
-
+        
             html = `
                 <p>
                     Waiting for assignment
                 </p>
-
             `;
-
+        
         }
 
     }
@@ -925,6 +941,14 @@ function goToAssignment() {
         `assignment.html?id=${shipmentId}`;
 
 }
+
+function editRequest() {
+
+    window.location.href =
+        `create-shipment.html?edit=${shipmentId}`;
+
+}
+
 
 function renderPODSection() {
 
