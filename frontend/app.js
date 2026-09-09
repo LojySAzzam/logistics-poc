@@ -8,6 +8,7 @@ function applyRolePermissions() {
         );
 
 
+    // Not logged in
     if (!currentUser) {
 
         window.location.href =
@@ -17,33 +18,101 @@ function applyRolePermissions() {
     }
 
 
+    console.log(
+        "Logged in user:",
+        currentUser
+    );
+
+
+    // =========================
+    // Create Shipment Button
+    // REQUESTER only
+    // =========================
+
     const createButton =
         document.getElementById(
             "createShipmentButton"
         );
 
 
-    console.log(
-        "Logged in user:",
-        currentUser
-    );
+    if (createButton) {
 
-    console.log(
-        "Create button:",
-        createButton
-    );
+        if (currentUser.role === "REQUESTER") {
 
+            createButton.style.display =
+                "";
 
-    if (
-        createButton &&
-        currentUser.role !== "REQUESTER"
-    ) {
+        } else {
 
-        createButton.style.display =
-            "none";
-
+            createButton.style.display =
+                "none";
+        }
     }
 
+
+    // =========================
+    // Issues Navigation
+    // CUSTOMER CARE only
+    // =========================
+
+    const issuesNav =
+        document.getElementById(
+            "issuesNav"
+        );
+
+
+    if (issuesNav) {
+
+        if (
+            currentUser.role ===
+            "CUSTOMER_CARE"
+        ) {
+
+            issuesNav.style.display =
+                "";
+
+        } else {
+
+            issuesNav.style.display =
+                "none";
+        }
+    }
+
+
+    // =========================
+    // Display Current User
+    // =========================
+
+    const userDisplay =
+        document.getElementById(
+            "currentUserDisplay"
+        );
+
+
+    if (userDisplay) {
+
+        userDisplay.textContent =
+            `${currentUser.name} • ${formatRole(
+                currentUser.role
+            )}`;
+    }
+
+}
+
+function formatRole(role) {
+
+    if (!role) {
+        return "";
+    }
+
+    return role
+        .replaceAll("_", " ")
+        .toLowerCase()
+        .replace(
+            /\b\w/g,
+            letter =>
+                letter.toUpperCase()
+        );
 }
 
 // =========================
@@ -60,28 +129,49 @@ async function loadDashboard() {
                 fetch(`${API_BASE_URL}/shipments`)
             ]);
 
-        if (!performanceResponse.ok || !shipmentsResponse.ok) {
-            throw new Error("Failed to load dashboard data");
+
+        if (
+            !performanceResponse.ok ||
+            !shipmentsResponse.ok
+        ) {
+            throw new Error(
+                "Failed to load dashboard data"
+            );
         }
 
-        const performance = await performanceResponse.json();
-        const shipments = await shipmentsResponse.json();
+
+        const performance =
+            await performanceResponse.json();
+
+        const shipments =
+            await shipmentsResponse.json();
 
 
         // =========================
         // Update KPI Cards
         // =========================
 
-        document.getElementById("totalShipments").textContent =
+        document.getElementById(
+            "totalShipments"
+        ).textContent =
             performance.total_shipments;
 
-        document.getElementById("deliveredShipments").textContent =
+
+        document.getElementById(
+            "deliveredShipments"
+        ).textContent =
             performance.delivered_shipments;
 
-        document.getElementById("onTimePercentage").textContent =
+
+        document.getElementById(
+            "onTimePercentage"
+        ).textContent =
             `${performance.on_time_percentage}%`;
 
-        document.getElementById("otifPercentage").textContent =
+
+        document.getElementById(
+            "otifPercentage"
+        ).textContent =
             `${performance.otif_percentage}%`;
 
 
@@ -91,11 +181,18 @@ async function loadDashboard() {
 
         renderShipments(shipments);
 
+
     } catch (error) {
 
-        console.error("Dashboard error:", error);
+        console.error(
+            "Dashboard error:",
+            error
+        );
 
-        document.getElementById("shipmentsTable").innerHTML = `
+
+        document.getElementById(
+            "shipmentsTable"
+        ).innerHTML = `
             <tr>
                 <td colspan="5">
                     Unable to load shipment data.
@@ -104,7 +201,6 @@ async function loadDashboard() {
         `;
     }
 }
-
 
 // =========================
 // Render Shipments
@@ -161,7 +257,7 @@ function renderShipments(shipments) {
                     </td>
 
                     <td>
-                        ${shipment.transporter || "—"}
+                        ${shipment.driver || "Not Assigned"}
                     </td>
 
                     <td>
@@ -201,7 +297,9 @@ function getStatusClass(status) {
 
         CUSTOMER_CONFIRMED: "status-confirmed",
 
-        EXCEPTION: "status-exception"
+        EXCEPTION: "status-exception",
+
+        REJECTED_RETURN: "status-exception"
 
     };
 

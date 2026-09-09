@@ -846,3 +846,13 @@ tbody tr:hover {
         grid-template-columns: 1fr;
     }
 }
+
+.current-user {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
