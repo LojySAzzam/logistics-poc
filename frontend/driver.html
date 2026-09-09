@@ -56,6 +56,38 @@
                 </p>
             </div>
 
+            <div class="topbar-user-area">
+            
+                <div class="user-menu-wrapper">
+            
+                    <button
+                        class="current-user user-menu-button"
+                        onclick="toggleUserMenu()"
+                    >
+                        <span id="currentUserDisplay"></span>
+                        <span class="user-menu-arrow">▾</span>
+                    </button>
+            
+                    <div id="userMenu" class="user-menu">
+            
+                        <div class="user-menu-info">
+                            <strong id="userMenuName"></strong>
+                            <span id="userMenuRole"></span>
+                        </div>
+            
+                        <button
+                            class="user-menu-logout"
+                            onclick="logout()"
+                        >
+                            Log Out
+                        </button>
+            
+                    </div>
+            
+                </div>
+            
+            </div>
+
         </header>
 
 
@@ -106,6 +138,51 @@ if (
     window.location.href =
         "login.html";
 
+}
+
+const currentUserDisplay =
+    document.getElementById("currentUserDisplay");
+
+const userMenuName =
+    document.getElementById("userMenuName");
+
+const userMenuRole =
+    document.getElementById("userMenuRole");
+
+
+if (currentUserDisplay) {
+    currentUserDisplay.textContent =
+        `${currentUser.name} • Driver`;
+}
+
+if (userMenuName) {
+    userMenuName.textContent =
+        currentUser.name;
+}
+
+if (userMenuRole) {
+    userMenuRole.textContent =
+        "Driver";
+}
+
+
+function toggleUserMenu() {
+
+    const menu =
+        document.getElementById("userMenu");
+
+    if (menu) {
+        menu.classList.toggle("show");
+    }
+}
+
+
+function logout() {
+
+    localStorage.removeItem("logiflowUser");
+
+    window.location.href =
+        "login.html";
 }
 
 

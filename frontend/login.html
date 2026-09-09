@@ -42,7 +42,7 @@
                 </option>
 
                 <option value="driver">
-                    Ahmed Hassan — Driver
+                    Driver — Enter Driver ID
                 </option>
 
                 <option value="customer_care">
@@ -50,6 +50,21 @@
                 </option>
 
             </select>
+
+            <div
+                id="driverIdSection"
+                style="display: none; margin-top: 15px;"
+            >
+                <label for="driverId">
+                    Driver ID
+                </label>
+            
+                <input
+                    type="text"
+                    id="driverId"
+                    placeholder="e.g. DRV-001"
+                >
+            </div>
 
         </div>
 
@@ -102,6 +117,52 @@ const DEMO_USERS = {
 
 };
 
+const DRIVERS = {
+
+    "DRV-001": {
+        id: "DRV-001",
+        name: "Ahmed Hassan",
+        role: "DRIVER"
+    },
+
+    "DRV-003": {
+        id: "DRV-003",
+        name: "Omar Khaled",
+        role: "DRIVER"
+    },
+
+    "DRV-004": {
+        id: "DRV-004",
+        name: "Youssef Adel",
+        role: "DRIVER"
+    },
+
+    "DRV-005": {
+        id: "DRV-005",
+        name: "Karim Mostafa",
+        role: "DRIVER"
+    }
+
+};
+
+document
+    .getElementById("demoUser")
+    .addEventListener("change", function () {
+
+        const driverSection =
+            document.getElementById("driverIdSection");
+
+        if (this.value === "driver") {
+
+            driverSection.style.display = "block";
+
+        } else {
+
+            driverSection.style.display = "none";
+        }
+
+    });
+
 
 function login() {
 
@@ -122,10 +183,48 @@ function login() {
     }
 
 
-    const user =
-        DEMO_USERS[selected];
-
-
+    let user;
+    if (selected === "driver") {
+    
+        const driverId =
+            document
+                .getElementById("driverId")
+                .value
+                .trim()
+                .toUpperCase();
+    
+    
+        if (!driverId) {
+    
+            document.getElementById(
+                "loginError"
+            ).textContent =
+                "Please enter your Driver ID.";
+    
+            return;
+        }
+    
+    
+        user = DRIVERS[driverId];
+    
+    
+        if (!user) {
+    
+            document.getElementById(
+                "loginError"
+            ).textContent =
+                "Driver ID not found.";
+    
+            return;
+        }
+    
+    } else {
+    
+        user = DEMO_USERS[selected];
+    
+    }
+    
+    
     localStorage.setItem(
         "logiflowUser",
         JSON.stringify(user)
