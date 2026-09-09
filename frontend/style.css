@@ -1051,3 +1051,99 @@ tbody tr:hover {
     margin-top: 3px;
     opacity: 0.7;
 }
+
+/* ============================= */
+/* User Dropdown                 */
+/* ============================= */
+
+.user-menu-wrapper {
+    position: relative;
+}
+
+.user-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+
+    padding: 9px 13px;
+
+    cursor: pointer;
+    font: inherit;
+}
+
+.user-menu-button:hover {
+    background: #f8fafc;
+}
+
+.user-menu-arrow {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.user-menu {
+    display: none;
+
+    position: absolute;
+    right: 0;
+    top: 50px;
+
+    width: 210px;
+
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+
+    overflow: hidden;
+    z-index: 1000;
+}
+
+.user-menu.show {
+    display: block;
+}
+
+.user-menu-info {
+    display: flex;
+    flex-direction: column;
+
+    padding: 14px 16px;
+
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.user-menu-info strong {
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.user-menu-info span {
+    margin-top: 3px;
+
+    font-size: 12px;
+    color: #64748b;
+}
+
+.user-menu-logout {
+    width: 100%;
+
+    padding: 12px 16px;
+
+    border: none;
+    background: white;
+
+    text-align: left;
+
+    color: #dc2626;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.user-menu-logout:hover {
+    background: #fef2f2;
+}

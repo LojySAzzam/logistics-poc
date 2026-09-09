@@ -113,13 +113,34 @@
                 
                 
                     <!-- Logged-in User -->
-                    <div
-                        id="currentUserDisplay"
-                        class="current-user"
-                    >
+                    <div class="user-menu-wrapper">
+                    
+                        <button
+                            class="current-user user-menu-button"
+                            onclick="toggleUserMenu()"
+                        >
+                            <span id="currentUserDisplay"></span>
+                            <span class="user-menu-arrow">▾</span>
+                        </button>
+                    
+                        <div
+                            id="userMenu"
+                            class="user-menu"
+                        >
+                            <div class="user-menu-info">
+                                <strong id="userMenuName"></strong>
+                                <span id="userMenuRole"></span>
+                            </div>
+                    
+                            <button
+                                class="user-menu-logout"
+                                onclick="logout()"
+                            >
+                                Log Out
+                            </button>
+                        </div>
+                    
                     </div>
-
-                </div>
 
                 <button 
                     id="createShipmentButton"

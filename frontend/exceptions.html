@@ -156,12 +156,41 @@
                 </div>
         
         
-                <div
-                    id="currentUserDisplay"
-                    class="current-user"
-                >
+                <!-- Logged-in User -->
+                <div class="user-menu-wrapper">
+
+                    <button
+                        class="current-user user-menu-button"
+                        onclick="toggleUserMenu()"
+                    >
+                        <span id="currentUserDisplay"></span>
+                        <span class="user-menu-arrow">▾</span>
+                    </button>
+                
+                
+                    <div
+                        id="userMenu"
+                        class="user-menu"
+                    >
+                
+                        <div class="user-menu-info">
+                            <strong id="userMenuName"></strong>
+                            <span id="userMenuRole"></span>
+                        </div>
+                
+                        <button
+                            class="user-menu-logout"
+                            onclick="logout()"
+                        >
+                            Log Out
+                        </button>
+                
+                    </div>
+                
                 </div>
-        
+                
+                
+                
             </div>
         
         </header>
@@ -320,6 +349,41 @@ if (userDisplay && currentUser) {
     userDisplay.textContent =
         `${currentUser.name} • Customer Care`;
 }
+
+const userMenuName =
+    document.getElementById("userMenuName");
+
+const userMenuRole =
+    document.getElementById("userMenuRole");
+
+if (userMenuName) {
+    userMenuName.textContent =
+        currentUser.name;
+}
+
+if (userMenuRole) {
+    userMenuRole.textContent =
+        "Customer Care";
+}
+
+function logout() {
+
+    localStorage.removeItem("logiflowUser");
+
+    window.location.href = "login.html";
+}
+
+// ADD this function
+function toggleUserMenu() {
+
+    const menu =
+        document.getElementById("userMenu");
+
+    if (menu) {
+        menu.classList.toggle("show");
+    }
+}
+
 
 let exceptions = [];
 

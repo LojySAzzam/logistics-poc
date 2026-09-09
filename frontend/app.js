@@ -17,6 +17,25 @@ function applyRolePermissions() {
         return;
     }
 
+    // =========================
+    // User Dropdown Information
+    // =========================
+
+    const userMenuName =
+        document.getElementById("userMenuName");
+
+    const userMenuRole =
+        document.getElementById("userMenuRole");
+
+    if (userMenuName) {
+        userMenuName.textContent =
+            currentUser.name;
+    }
+
+    if (userMenuRole) {
+        userMenuRole.textContent =
+            formatRole(currentUser.role);
+    }
 
     console.log(
         "Logged in user:",
@@ -97,6 +116,23 @@ function applyRolePermissions() {
             )}`;
     }
 
+}
+
+function toggleUserMenu() {
+
+    const menu =
+        document.getElementById("userMenu");
+
+    if (menu) {
+        menu.classList.toggle("show");
+    }
+}
+
+function logout() {
+
+    localStorage.removeItem("logiflowUser");
+
+    window.location.href = "login.html";
 }
 
 function formatRole(role) {
