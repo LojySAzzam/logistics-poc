@@ -14,6 +14,8 @@
 
     <link rel="stylesheet" href="style.css">
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 </head>
 
 
@@ -140,6 +142,37 @@
 
             </div>
 
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    In Progress
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="inProgressShipments"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <div class="kpi-label">
+                    Rejected / Return
+                </div>
+
+                <div
+                    class="kpi-value"
+                    id="rejectedShipments"
+                >
+                    -
+                </div>
+
+            </div>
+
         </section>
 
 
@@ -206,7 +239,39 @@
 
         </section>
 
+        <section class="content-card">
 
+            <div class="section-header">
+                <div>
+                    <h2>Performance Analysis</h2>
+                    <p>
+                        Visual overview of shipment and OTIF performance
+                    </p>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+
+                <div class="chart-container">
+                    <h3>Shipment Status Overview</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="shipmentStatusChart"></canvas>
+                    </div>
+                </div>
+
+
+                <div class="chart-container">
+                    <h3>OTIF Performance</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="otifChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
 
         <section class="content-card">
 
@@ -250,6 +315,10 @@ async function loadPerformance() {
 
     try {
 
+        // =========================
+        // 1. Load performance data
+        // =========================
+
         const response =
             await fetch(
                 `${API_BASE_URL}/performance`
@@ -267,6 +336,32 @@ async function loadPerformance() {
 
         const data =
             await response.json();
+
+        
+        // =========================
+        // 2. Load shipment data
+        // =========================
+
+        const shipmentsResponse =
+            await fetch(
+                `${API_BASE_URL}/shipments`
+            );
+
+
+        if (!shipmentsResponse.ok) {
+
+            throw new Error(
+                "Failed to load shipment data"
+            );
+        }
+
+
+        const shipments =
+            await shipmentsResponse.json();
+
+        // =========================
+        // 3. Existing KPI cards
+        // =========================
 
 
         document.getElementById(
@@ -292,6 +387,9 @@ async function loadPerformance() {
         ).textContent =
             `${data.otif_percentage}%`;
 
+        // =========================
+        // 4. Delivery performance
+        // =========================
 
         document.getElementById(
             "onTimePercentage"
@@ -310,6 +408,66 @@ async function loadPerformance() {
         ).textContent =
             `${data.otif_percentage}%`;
 
+        // =========================
+        // 5. In Progress
+        // =========================
+
+        const inProgressStatuses = [
+            "CREATED",
+            "ASSIGNED",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "DELIVERED",
+            "EXCEPTION"
+        ];
+
+
+        const inProgressCount =
+            shipments.filter(
+                shipment =>
+                    inProgressStatuses.includes(
+                        shipment.status
+                    )
+            ).length;
+
+
+        document.getElementById(
+            "inProgressShipments"
+        ).textContent =
+            inProgressCount;
+
+
+        // =========================
+        // 6. Rejected / Return
+        // =========================
+
+        const rejectedCount =
+            shipments.filter(
+                shipment =>
+                    shipment.status ===
+                    "REJECTED_RETURN"
+            ).length;
+
+
+        document.getElementById(
+            "rejectedShipments"
+        ).textContent =
+            rejectedCount;
+        
+        // =========================
+        // 7. Charts
+        // =========================
+
+        renderCharts(
+            data,
+            shipments,
+            inProgressCount,
+            rejectedCount
+        );
+
+        // =========================
+        // 8. Performance analysis
+        // =========================
 
         renderSummary(data);
 
@@ -328,6 +486,115 @@ async function loadPerformance() {
 
 }
 
+function renderCharts(
+    data,
+    shipments,
+    inProgressCount,
+    rejectedCount
+) {
+
+    const completedCount =
+        shipments.filter(
+            shipment =>
+                shipment.status ===
+                "CUSTOMER_CONFIRMED"
+        ).length;
+
+
+    // =========================
+    // Shipment Status Chart
+    // =========================
+
+    new Chart(
+        document.getElementById(
+            "shipmentStatusChart"
+        ),
+        {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "In Progress",
+                    "Completed",
+                    "Rejected / Return"
+                ],
+
+                datasets: [{
+                    data: [
+                        inProgressCount,
+                        completedCount,
+                        rejectedCount
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        }
+    );
+
+
+    // =========================
+    // OTIF Chart
+    // =========================
+
+    new Chart(
+        document.getElementById(
+            "otifChart"
+        ),
+        {
+            type: "bar",
+
+            data: {
+                labels: [
+                    "On Time",
+                    "In Full",
+                    "OTIF"
+                ],
+
+                datasets: [{
+                    label: "Performance %",
+                    data: [
+                        data.on_time_percentage,
+                        data.in_full_percentage,
+                        data.otif_percentage
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            callback: value =>
+                                value + "%"
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        }
+    );
+}
 
 
 function renderSummary(data) {
