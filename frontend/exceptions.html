@@ -225,6 +225,26 @@
 const API_BASE_URL =
     "http://127.0.0.1:8000";
 
+const currentUser =
+    JSON.parse(localStorage.getItem("logiflowUser"));
+
+alert(
+    "Logged in as: " +
+    currentUser?.name +
+    "\nRole: " +
+    currentUser?.role
+);
+
+if (!currentUser) {
+
+    window.location.href = "login.html";
+
+} else if (currentUser.role !== "CUSTOMER_CARE") {
+
+    alert("Only Customer Care can access shipment issues.");
+
+    window.location.href = "index.html";
+}
 
 let exceptions = [];
 
