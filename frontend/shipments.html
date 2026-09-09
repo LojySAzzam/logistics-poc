@@ -70,6 +70,7 @@
             <a
                 href="exceptions.html"
                 class="nav-item"
+                id="issuesNav"
             >
                 Issues
             </a>
@@ -210,6 +211,15 @@ const currentUser =
         localStorage.getItem("logiflowUser")
     );
 
+const issuesNav =
+    document.getElementById("issuesNav");
+
+if (
+    issuesNav &&
+    currentUser?.role !== "CUSTOMER_CARE"
+) {
+    issuesNav.style.display = "none";
+}
 
 let allShipments = [];
 
