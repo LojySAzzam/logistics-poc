@@ -511,15 +511,33 @@ async function confirmDelivery(id) {
         }
 
 
-        alert(
-            "Delivery confirmed.\n\n" +
-            "Customer notification simulated:\n" +
-            "Shipment delivered and awaiting POD confirmation."
-        );
-
-
+        const customerPodLink =
+            `${window.location.origin}/customer-pod.html?shipment=${id}`;
+        
+        try {
+            await navigator.clipboard.writeText(customerPodLink);
+        
+            alert(
+                "Delivery confirmed.\n\n" +
+                "Customer notification simulated.\n" +
+                "Customer confirmation link generated and copied."
+            );
+        
+        } catch (clipboardError) {
+        
+            console.log(
+                "Customer POD Link:",
+                customerPodLink
+            );
+        
+            alert(
+                "Delivery confirmed.\n\n" +
+                "Customer notification simulated.\n" +
+                "Customer confirmation link generated."
+            );
+        }
+        
         await loadDriverShipments();
-
 
     } catch (error) {
 
