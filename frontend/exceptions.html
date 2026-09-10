@@ -683,7 +683,10 @@ async function loadExceptions() {
 
         const response =
             await fetch(
-                `${API_BASE_URL}/exceptions`
+                `${API_BASE_URL}/exceptions`,
+                {
+                    cache: "no-store"
+                }
             );
 
 
@@ -740,7 +743,9 @@ function renderExceptionKPIs() {
 
     const resolved =
         exceptions.filter(
-            item => item.status === "RESOLVED"
+            item =>
+                item.status === "RESOLVED" ||
+                item.status === "REJECTED_RETURN"
         ).length;
 
 
@@ -841,7 +846,11 @@ function renderExceptions() {
                         }"
                     >
 
-                        ${item.status}
+                        ${
+                            item.shipment_status  === "REJECTED_RETURN"
+                                ? "Rejected / Return"
+                                : formatText(item.status)
+                        }
 
                     </span>
 
@@ -885,7 +894,11 @@ function renderExceptions() {
                             </div>
                           `
 
-                        : "Resolved"
+                        : (
+                            item.shipment_status  === "REJECTED_RETURN"
+                                ? "Rejected / Return"
+                                : "Resolved"
+                        )
                     }
 
                 </td>
