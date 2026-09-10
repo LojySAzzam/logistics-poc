@@ -55,7 +55,7 @@
                 Performance
             </a>
 
-            <a href="exceptions.html" class="nav-item">
+            <a href="exceptions.html" class="nav-item" id="issuesNav">
                 Issues
             </a>
 
@@ -315,6 +315,26 @@
 
 const API_BASE_URL =
     "http://127.0.0.1:8000";
+
+const currentUser =
+    JSON.parse(
+        localStorage.getItem("logiflowUser")
+    );
+
+if (!currentUser) {
+    window.location.href = "login.html";
+}
+
+const issuesNav =
+    document.getElementById("issuesNav");
+
+if (
+    issuesNav &&
+    currentUser &&
+    currentUser.role !== "CUSTOMER_CARE"
+) {
+    issuesNav.style.display = "none";
+}
 
 
 async function loadPerformance() {
