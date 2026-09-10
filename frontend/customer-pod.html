@@ -720,6 +720,42 @@ async function reportIssue() {
             "Customer Care has been notified."
         );
 
+        // Replace the confirmation form with a finished message
+        document.getElementById(
+            "podContent"
+        ).innerHTML = `
+            <div style="
+                text-align: center;
+                padding: 40px 20px;
+            ">
+        
+                <h2>
+                    Issue Reported
+                </h2>
+        
+                <p style="
+                    margin-top: 15px;
+                    font-size: 18px;
+                ">
+                    Your delivery issue has been recorded successfully.
+                </p>
+        
+                <p style="
+                    margin-top: 15px;
+                    color: #64748b;
+                ">
+                    Customer Care has been notified and will review the issue.
+                </p>
+        
+                <p style="
+                    margin-top: 20px;
+                    color: #64748b;
+                ">
+                    No further action is required on this page.
+                </p>
+        
+            </div>
+        `;
 
     } catch (error) {
 
